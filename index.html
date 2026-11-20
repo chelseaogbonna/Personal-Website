@@ -12,6 +12,12 @@
     .pixel-shadow { box-shadow: 4px 4px 0px #000; }
     .pixel-shadow-lg { box-shadow: 6px 6px 0px #000; }
     .pixel-shadow-sm { box-shadow: 2px 2px 0px #000; }
+    .cal-cols { display: grid; grid-template-columns: 56px repeat(7, minmax(90px, 1fr)); }
+    .cal-day {
+      background-image: repeating-linear-gradient(to bottom, #e2e8f0 0, #e2e8f0 1px, transparent 1px, transparent 24px);
+    }
+    .cal-day:hover { background-color: #f0fdf4; }
+    .cal-day.bg-yellow-50:hover { background-color: #fef9c3; }
   </style>
 </head>
 <body class="bg-yellow-100 text-slate-800 min-h-screen pb-12">
@@ -45,6 +51,9 @@
       <h2 class="text-3xl font-black mb-2 text-purple-900">Welcome to HQ 👾</h2>
       <p class="text-slate-600 mb-6 text-sm">Clear your daily quests, track your gear wishlist, or select a quest room below!</p>
       <div class="flex flex-wrap justify-center gap-3">
+        <a href="#schedule-section" class="inline-block bg-emerald-400 hover:bg-emerald-500 text-slate-900 font-bold py-3 px-6 rounded-2xl border-2 border-black pixel-shadow transition-transform active:translate-y-1 text-sm">
+          📅 Weekly Schedule
+        </a>
         <a href="#quest-board" class="inline-block bg-sky-400 hover:bg-sky-500 text-slate-900 font-bold py-3 px-6 rounded-2xl border-2 border-black pixel-shadow transition-transform active:translate-y-1 text-sm">
           📋 Go to Quest Board
         </a>
@@ -55,6 +64,69 @@
           Enter Lair 🚀
         </a>
       </div>
+    </div>
+
+    <!-- WEEKLY SCHEDULE -->
+    <div id="schedule-section" class="bg-emerald-100 border-4 border-black rounded-3xl p-5 md:p-6 pixel-shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b-2 border-emerald-300 pb-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-black text-emerald-900">📅 WEEKLY SCHEDULE</h2>
+          <p class="text-xs text-emerald-800 font-medium">Click any time slot to add an event. Click an event to edit it.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="calShiftWeek(-1)" class="bg-white hover:bg-slate-100 font-bold px-3 py-1.5 text-sm rounded-xl border-2 border-black pixel-shadow-sm transition-transform active:translate-y-0.5" title="Previous week">◀</button>
+          <button onclick="calGoToday()" class="bg-yellow-300 hover:bg-yellow-400 font-bold px-3 py-1.5 text-xs rounded-xl border-2 border-black pixel-shadow-sm transition-transform active:translate-y-0.5">Today</button>
+          <button onclick="calShiftWeek(1)" class="bg-white hover:bg-slate-100 font-bold px-3 py-1.5 text-sm rounded-xl border-2 border-black pixel-shadow-sm transition-transform active:translate-y-0.5" title="Next week">▶</button>
+          <span id="cal-week-label" class="text-xs font-bold bg-white px-3 py-1.5 rounded-xl border-2 border-black pixel-shadow-sm"></span>
+          <button onclick="openCalModal({})" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-1.5 text-xs rounded-xl border-2 border-black pixel-shadow transition-transform active:translate-y-1">+ Add Event</button>
+        </div>
+      </div>
+
+      <div id="cal-scroll" class="bg-white border-2 border-black rounded-2xl overflow-auto" style="max-height: 560px;">
+        <div style="min-width: 760px;">
+          <div id="cal-header" class="cal-cols sticky top-0 z-20 bg-white border-b-2 border-black"></div>
+          <div id="cal-body" class="cal-cols relative"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENT MODAL -->
+    <div id="cal-modal" class="hidden fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeCalModal()">
+      <form onsubmit="saveCalEvent(event)" class="bg-white border-4 border-black rounded-3xl p-6 pixel-shadow-lg w-full max-w-md space-y-3">
+        <h3 id="cal-modal-title" class="text-xl font-black text-emerald-900">New Event</h3>
+
+        <input type="text" id="cal-title" required placeholder="✍️ Event name..." class="w-full bg-white px-3 py-2.5 text-sm font-bold rounded-xl border-2 border-black pixel-shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder-slate-400" />
+
+        <div class="grid grid-cols-3 gap-2">
+          <label class="col-span-3 sm:col-span-1 text-[11px] font-bold text-slate-600">Date
+            <input type="date" id="cal-date" required class="w-full mt-1 bg-white px-2 py-2 text-xs font-bold rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </label>
+          <label class="col-span-3 sm:col-span-1 text-[11px] font-bold text-slate-600">Start
+            <input type="time" id="cal-start" required step="300" class="w-full mt-1 bg-white px-2 py-2 text-xs font-bold rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </label>
+          <label class="col-span-3 sm:col-span-1 text-[11px] font-bold text-slate-600">End
+            <input type="time" id="cal-end" required step="300" class="w-full mt-1 bg-white px-2 py-2 text-xs font-bold rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </label>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold text-slate-600 mb-1">Color</div>
+          <div id="cal-colors" class="flex gap-2"></div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="cal-repeat" class="w-4 h-4 accent-emerald-500" />
+          🔁 Repeat every week
+        </label>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="cal-delete" onclick="deleteCalEvent()" class="hidden bg-rose-200 hover:bg-rose-300 text-rose-900 font-bold px-3 py-2 text-xs rounded-xl border-2 border-black pixel-shadow-sm">🗑️ Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeCalModal()" class="bg-slate-100 hover:bg-slate-200 font-bold px-4 py-2 text-xs rounded-xl border-2 border-black pixel-shadow-sm">Cancel</button>
+            <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 text-xs rounded-xl border-2 border-black pixel-shadow transition-transform active:translate-y-1">Save</button>
+          </div>
+        </div>
+      </form>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -450,9 +522,282 @@
       renderWishlist();
     }
 
-    // Initialize HUD, Quest Board, and Wishlist on load
+    // --- WEEKLY SCHEDULE SYSTEM ---
+    const CAL_HOUR_H = 48; // px per hour
+    const CAL_COLORS = ['#f9a8d4', '#7dd3fc', '#6ee7b7', '#fcd34d', '#c4b5fd', '#fda4af'];
+    const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    let calEvents = loadCalEvents();
+    let calWeekStart = calStartOfWeek(new Date());
+    let calEditingId = null;
+    let calSelectedColor = CAL_COLORS[0];
+
+    function loadCalEvents() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('arcadeWeeklyEvents'));
+        return Array.isArray(saved) ? saved : [];
+      } catch (e) { return []; }
+    }
+    function saveCalEvents() {
+      localStorage.setItem('arcadeWeeklyEvents', JSON.stringify(calEvents));
+    }
+
+    function calEsc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function calStartOfWeek(d) {
+      const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      r.setDate(r.getDate() - r.getDay()); // week starts Sunday
+      return r;
+    }
+    function calFmtDate(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function calParseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function calFmtTime(min) {
+      const h = Math.floor(min / 60), m = min % 60;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return h12 + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + ampm;
+    }
+    function calHourLabel(h) {
+      if (h === 0) return '';
+      return (h % 12 === 0 ? 12 : h % 12) + ' ' + (h >= 12 ? 'PM' : 'AM');
+    }
+    function minToInput(min) {
+      return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+    }
+    function inputToMin(val) {
+      const [h, m] = val.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function calEventsForDate(dateStr) {
+      const dow = calParseDate(dateStr).getDay();
+      return calEvents
+        .filter(e => e.date === dateStr || (e.repeat && e.date < dateStr && calParseDate(e.date).getDay() === dow))
+        .map(e => Object.assign({}, e));
+    }
+
+    // Side-by-side layout for overlapping events
+    function calLayoutDay(evts) {
+      evts.sort((a, b) => a.start - b.start || b.end - a.end);
+      const out = [];
+      let cluster = [], clusterEnd = -1;
+      const flush = () => {
+        if (!cluster.length) return;
+        const cols = [];
+        cluster.forEach(ev => {
+          let placed = false;
+          for (let i = 0; i < cols.length; i++) {
+            if (cols[i] <= ev.start) { ev._col = i; cols[i] = ev.end; placed = true; break; }
+          }
+          if (!placed) { ev._col = cols.length; cols.push(ev.end); }
+        });
+        cluster.forEach(ev => { ev._cols = cols.length; out.push(ev); });
+        cluster = [];
+      };
+      evts.forEach(ev => {
+        if (ev.start >= clusterEnd) { flush(); clusterEnd = ev.end; }
+        else clusterEnd = Math.max(clusterEnd, ev.end);
+        cluster.push(ev);
+      });
+      flush();
+      return out;
+    }
+
+    function renderCalendar() {
+      const header = document.getElementById('cal-header');
+      const body = document.getElementById('cal-body');
+      if (!header || !body) return;
+
+      const todayStr = calFmtDate(new Date());
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(calWeekStart);
+        d.setDate(d.getDate() + i);
+        days.push(d);
+      }
+
+      // Week label
+      const first = days[0], last = days[6];
+      const opts = { month: 'short', day: 'numeric' };
+      document.getElementById('cal-week-label').innerText =
+        first.toLocaleDateString('en-US', opts) + ' – ' + last.toLocaleDateString('en-US', opts) + ', ' + last.getFullYear();
+
+      // Header
+      header.innerHTML = '<div class="border-r border-slate-200"></div>' + days.map(d => {
+        const isToday = calFmtDate(d) === todayStr;
+        return `<div class="text-center py-2 border-r border-slate-200 last:border-r-0 ${isToday ? 'bg-purple-600 text-white' : 'bg-emerald-50 text-slate-700'}">
+          <div class="text-[10px] font-bold uppercase tracking-wider">${DAY_NAMES[d.getDay()]}</div>
+          <div class="text-lg font-black leading-none">${d.getDate()}</div>
+        </div>`;
+      }).join('');
+
+      // Time gutter
+      let gutter = '<div class="cal-gutter relative border-r-2 border-slate-300" style="height:' + (24 * CAL_HOUR_H) + 'px;">';
+      for (let h = 0; h < 24; h++) {
+        gutter += `<div class="absolute right-1 text-[10px] font-bold text-slate-400" style="top:${h * CAL_HOUR_H - 7}px;">${calHourLabel(h)}</div>`;
+      }
+      gutter += '</div>';
+
+      // Day columns
+      const cols = days.map((d, i) => {
+        const dateStr = calFmtDate(d);
+        const isToday = dateStr === todayStr;
+        const evts = calLayoutDay(calEventsForDate(dateStr));
+        const evHtml = evts.map(ev => {
+          const top = ev.start / 60 * CAL_HOUR_H;
+          const height = Math.max((ev.end - ev.start) / 60 * CAL_HOUR_H, 22);
+          const w = 100 / ev._cols;
+          const short = (ev.end - ev.start) <= 30;
+          return `<div onclick="event.stopPropagation(); openCalModal({id:'${ev.id}', date:'${dateStr}'})"
+            class="absolute rounded-lg border-2 border-black pixel-shadow-sm overflow-hidden cursor-pointer px-1.5 py-0.5 hover:brightness-95 z-10"
+            style="top:${top}px; height:${height - 2}px; left:calc(${ev._col * w}% + 2px); width:calc(${w}% - 4px); background:${ev.color};">
+            <div class="text-[11px] font-bold leading-tight text-black ${short ? 'truncate' : ''}">${ev.repeat ? '🔁 ' : ''}${calEsc(ev.title)}</div>
+            ${short ? '' : `<div class="text-[10px] font-medium text-slate-800 leading-tight">${calFmtTime(ev.start)} – ${calFmtTime(ev.end)}</div>`}
+          </div>`;
+        }).join('');
+        const nowLine = isToday ? '<div class="cal-now absolute left-0 right-0 z-20 pointer-events-none"></div>' : '';
+        return `<div class="cal-day relative border-r border-slate-200 last:border-r-0 cursor-pointer ${isToday ? 'bg-yellow-50' : ''}"
+          data-date="${dateStr}" style="height:${24 * CAL_HOUR_H}px;" onclick="calSlotClick(event, '${dateStr}')">${evHtml}${nowLine}</div>`;
+      }).join('');
+
+      body.innerHTML = gutter + cols;
+      updateNowLine();
+    }
+
+    function updateNowLine() {
+      const line = document.querySelector('.cal-now');
+      if (!line) return;
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      line.style.top = (mins / 60 * CAL_HOUR_H) + 'px';
+      line.style.height = '0';
+      line.style.borderTop = '2px solid #ef4444';
+      line.innerHTML = '<div style="position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ef4444;"></div>';
+    }
+
+    function calSlotClick(e, dateStr) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const y = e.clientY - rect.top;
+      const mins = Math.min(Math.floor((y / CAL_HOUR_H * 60) / 30) * 30, 23 * 60);
+      openCalModal({ date: dateStr, start: mins });
+    }
+
+    function calShiftWeek(n) {
+      calWeekStart.setDate(calWeekStart.getDate() + n * 7);
+      renderCalendar();
+    }
+    function calGoToday() {
+      calWeekStart = calStartOfWeek(new Date());
+      renderCalendar();
+      calScrollToNow();
+    }
+    function calScrollToNow() {
+      const scroller = document.getElementById('cal-scroll');
+      if (!scroller) return;
+      const now = new Date();
+      const hour = Math.max(7, now.getHours() - 1);
+      scroller.scrollTop = hour * CAL_HOUR_H;
+    }
+
+    // --- Modal ---
+    function renderCalColorPicker() {
+      document.getElementById('cal-colors').innerHTML = CAL_COLORS.map(c => `
+        <button type="button" onclick="calPickColor('${c}')" class="w-7 h-7 rounded-full border-2 border-black ${c === calSelectedColor ? 'ring-2 ring-offset-2 ring-purple-600' : ''}" style="background:${c};"></button>
+      `).join('');
+    }
+    function calPickColor(c) {
+      calSelectedColor = c;
+      renderCalColorPicker();
+    }
+
+    function openCalModal({ id, date, start }) {
+      const existing = id ? calEvents.find(e => e.id === id) : null;
+      calEditingId = existing ? existing.id : null;
+
+      document.getElementById('cal-modal-title').innerText = existing ? 'Edit Event' : 'New Event';
+      document.getElementById('cal-delete').classList.toggle('hidden', !existing);
+
+      if (existing) {
+        document.getElementById('cal-title').value = existing.title;
+        document.getElementById('cal-date').value = existing.date;
+        document.getElementById('cal-start').value = minToInput(existing.start);
+        document.getElementById('cal-end').value = minToInput(existing.end);
+        document.getElementById('cal-repeat').checked = !!existing.repeat;
+        calSelectedColor = existing.color;
+      } else {
+        const s = start !== undefined ? start : 9 * 60;
+        document.getElementById('cal-title').value = '';
+        document.getElementById('cal-date').value = date || calFmtDate(new Date());
+        document.getElementById('cal-start').value = minToInput(s);
+        document.getElementById('cal-end').value = minToInput(Math.min(s + 60, 23 * 60 + 59));
+        document.getElementById('cal-repeat').checked = false;
+        calSelectedColor = CAL_COLORS[0];
+      }
+      renderCalColorPicker();
+      document.getElementById('cal-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cal-title').focus(), 0);
+    }
+
+    function closeCalModal() {
+      document.getElementById('cal-modal').classList.add('hidden');
+      calEditingId = null;
+    }
+
+    function saveCalEvent(event) {
+      event.preventDefault();
+      const title = document.getElementById('cal-title').value.trim();
+      const date = document.getElementById('cal-date').value;
+      const start = inputToMin(document.getElementById('cal-start').value);
+      const end = inputToMin(document.getElementById('cal-end').value);
+      const repeat = document.getElementById('cal-repeat').checked;
+      if (!title || !date) return;
+      if (end <= start) {
+        alert('⏰ End time needs to be after the start time!');
+        return;
+      }
+
+      if (calEditingId) {
+        const ev = calEvents.find(e => e.id === calEditingId);
+        if (ev) Object.assign(ev, { title, date, start, end, repeat, color: calSelectedColor });
+      } else {
+        calEvents.push({ id: 'e_' + Date.now(), title, date, start, end, repeat, color: calSelectedColor });
+        gainXP(5);
+      }
+      saveCalEvents();
+
+      // Jump to the week of the saved event
+      calWeekStart = calStartOfWeek(calParseDate(date));
+      closeCalModal();
+      renderCalendar();
+    }
+
+    function deleteCalEvent() {
+      if (!calEditingId) return;
+      const ev = calEvents.find(e => e.id === calEditingId);
+      const msg = ev && ev.repeat ? 'Delete this weekly event and ALL its repeats?' : 'Delete this event?';
+      if (!confirm(msg)) return;
+      calEvents = calEvents.filter(e => e.id !== calEditingId);
+      saveCalEvents();
+      closeCalModal();
+      renderCalendar();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeCalModal();
+    });
+    setInterval(updateNowLine, 60000);
+
+    // Initialize HUD, Quest Board, Schedule, and Wishlist on load
     updateHUD();
     renderTasks();
+    renderCalendar();
+    calScrollToNow();
     renderWishlist();
   </script>
 </body>
