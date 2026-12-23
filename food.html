@@ -90,9 +90,9 @@
         </div>
         
         <!-- MULTI-TOGGLE RANDOM SPINNER CONTROL PANEL -->
-        <div class="bg-white p-3 rounded-2xl border-2 border-black pixel-shadow flex flex-col items-stretch gap-2">
-          <div class="grid grid-cols-3 gap-1.5" id="spinner-toggle-group">
-            <span class="col-span-3 text-[11px] font-bold text-slate-500">Spin Pool:</span>
+        <div class="bg-white p-3 rounded-2xl border-2 border-black pixel-shadow flex flex-col items-stretch gap-2 w-fit max-w-full self-center md:shrink-0">
+          <div class="grid gap-1.5" style="grid-template-columns: repeat(3, auto);" id="spinner-toggle-group">
+            <span class="text-[11px] font-bold text-slate-500" style="grid-column: 1 / -1;">Spin Pool:</span>
             <button onclick="toggleSpinFilter('breakfast')" id="spin-btn-breakfast" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
               🍳 Breakfast
             </button>
@@ -787,7 +787,7 @@
       const isSelected = currentSubcategory === cat;
       const bgStyle = isSelected ? 'bg-purple-600 text-white' : 'bg-white hover:bg-pink-100 text-slate-700';
       return `<button data-cat="${esc(cat)}" onclick="setSubcategory(this.dataset.cat)" class="px-3 py-1 text-xs font-bold rounded-xl border border-black transition-all ${bgStyle}">${esc(cat.toUpperCase())}</button>`;
-    }).join('') + (rawCategories.length ? `<button onclick="toggleCategoryEditor()" class="ml-auto px-3 py-1 text-xs font-bold rounded-xl border border-black bg-amber-300">${editingCategories ? 'Done' : '✏️ Edit categories'}</button>` : '');
+    }).join('') + (rawCategories.length ? `<button onclick="toggleCategoryEditor()" title="Edit categories" aria-label="Edit categories" class="ml-auto px-2 text-sm font-bold text-slate-400 hover:text-slate-700">${editingCategories ? '✕' : '⋯'}</button>` : '');
 
     const editor = document.getElementById('category-editor');
     editor.classList.toggle('hidden', !editingCategories || !rawCategories.length);
@@ -1174,13 +1174,6 @@
   setInterval(checkWeek, 60000);
   document.addEventListener('visibilitychange', checkWeek);
 
-  function clearWeek() {
-    if (!confirm('Clear every meal planned this week?')) return;
-    weeklyMealPlan = {};
-    localStorage.setItem('weeklyMealPlan', '{}');
-    renderWeeklyMealPlan();
-  }
-
   function saveMealSlots() {
     localStorage.setItem('weeklyMealCategories', JSON.stringify(mealSlots));
   }
@@ -1229,7 +1222,6 @@
         <button onclick="addMealCategory()" class="w-full mt-3 bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-900 font-bold py-1.5 text-xs rounded-lg border-2 border-black transition-all">
           ➕ Add Category (e.g. Dessert, Snacks)
         </button>
-        <button onclick="clearWeek()" class="w-full mt-2 text-[11px] font-bold underline text-fuchsia-900">Clear this week</button>
       </div>
     `;
   }
