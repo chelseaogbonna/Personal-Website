@@ -90,9 +90,9 @@
         </div>
         
         <!-- MULTI-TOGGLE RANDOM SPINNER CONTROL PANEL -->
-        <div class="bg-white p-3 rounded-2xl border-2 border-black pixel-shadow flex flex-col sm:flex-row items-center gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" id="spinner-toggle-group">
-            <span class="text-[11px] font-bold text-slate-500 mr-1">Spin Pool:</span>
+        <div class="bg-white p-3 rounded-2xl border-2 border-black pixel-shadow flex flex-col items-stretch gap-2">
+          <div class="grid grid-cols-3 gap-1.5" id="spinner-toggle-group">
+            <span class="col-span-3 text-[11px] font-bold text-slate-500">Spin Pool:</span>
             <button onclick="toggleSpinFilter('breakfast')" id="spin-btn-breakfast" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
               🍳 Breakfast
             </button>
@@ -112,7 +112,7 @@
               🍿 Snacks
             </button>
           </div>
-          <button onclick="spinRandomMeal()" class="w-full sm:w-auto bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 text-xs rounded-xl border-2 border-black pixel-shadow hover:scale-105 transition-all">
+          <button onclick="spinRandomMeal()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 text-xs rounded-xl border-2 border-black pixel-shadow hover:scale-105 transition-all">
             Spin Meal (+10 XP)
           </button>
         </div>
@@ -163,6 +163,7 @@
       <div id="subcategory-bar" class="flex flex-wrap gap-2 mb-6 bg-white/60 p-3 rounded-2xl border-2 border-black">
         <!-- Dynamic Subcategory Pills -->
       </div>
+      <div id="category-editor" class="hidden -mt-3 mb-6 bg-white p-3 rounded-2xl border-2 border-black space-y-2"></div>
 
       <!-- CHARACTER SELECT DISH CAROUSEL SECTION -->
       <div class="bg-purple-900 border-4 border-black rounded-3xl p-6 pixel-shadow-lg text-white mb-6">
@@ -229,6 +230,15 @@
               <div id="detail-link-container"></div>
             </div>
             
+            <div id="detail-move" class="hidden mb-2">
+              <label for="detail-move-select" class="text-[11px] font-bold text-slate-500">Category:</label>
+              <select id="detail-move-select" onchange="moveSelectedRecipe(this.value)" class="text-xs font-bold rounded-lg border-2 border-black bg-white px-1 py-0.5"></select>
+              <div id="detail-new-cat" class="hidden gap-1 mt-1">
+                <input id="detail-new-cat-input" placeholder="New category name" onkeydown="if(event.key==='Enter')saveNewCategory()" class="flex-1 min-w-0 text-xs rounded-lg border-2 border-black px-2 py-1" />
+                <button onclick="saveNewCategory()" class="text-xs font-bold rounded-lg border-2 border-black bg-purple-600 text-white px-2">Save</button>
+              </div>
+            </div>
+
             <p class="text-[11px] font-bold text-slate-500 mb-1">Required Ingredients:</p>
             <ul id="detail-ingredients" class="space-y-0.5 text-xs list-disc list-inside text-slate-700 bg-pink-50 p-2 rounded-xl border border-pink-200 min-h-[50px] mb-2">
               <li class="list-none text-slate-400 italic text-[11px]">Click any food item to inspect stats.</li>
@@ -304,7 +314,7 @@
           <span class="text-2xl">📅</span>
           <div>
             <h2 class="text-xl font-bold text-fuchsia-900">Weekly Meal Plan</h2>
-            <p class="text-[11px] text-fuchsia-700">Plan out each day, one at a time!</p>
+            <p class="text-[11px] text-fuchsia-700">Week of <span id="week-range"></span>. Starts fresh every Monday.</p>
           </div>
         </div>
 
@@ -324,17 +334,17 @@
           <span class="text-2xl">🛒</span>
           <div>
             <h2 class="text-xl font-bold text-sky-900">Shopping List</h2>
-            <p class="text-[11px] text-sky-700">Grouped by aisle, checked off as you shop!</p>
+            <p class="text-[11px] text-sky-700">One simple list, checked off as you shop!</p>
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+        <div class="flex flex-wrap gap-2 mb-4">
           <input
             type="text"
             id="shopping-item-input"
             placeholder="Add an item..."
             onkeydown="if(event.key==='Enter'){addShoppingItem();}"
-            class="flex-1 bg-white px-3 py-1.5 text-xs font-bold rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-sky-500 placeholder-slate-400"
+            class="w-full bg-white px-3 py-1.5 text-xs font-bold rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-sky-500 placeholder-slate-400"
           />
           <select id="shopping-item-category" class="bg-white px-2 py-1.5 text-xs font-bold rounded-xl border-2 border-black focus:outline-none">
             <option value="produce">🥬 Produce</option>
@@ -344,6 +354,7 @@
             <option value="frozen">🧊 Frozen</option>
             <option value="other">🧴 Household / Other</option>
           </select>
+          <input type="text" id="shopping-item-store" placeholder="Store or link (optional)" onkeydown="if(event.key==='Enter'){addShoppingItem();}" class="order-1 w-full bg-white px-3 py-1.5 text-xs rounded-xl border-2 border-black focus:outline-none focus:ring-2 focus:ring-sky-500" />
           <button onclick="addShoppingItem()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-3 py-1.5 text-xs rounded-xl border-2 border-black pixel-shadow transition-all shrink-0">
             ➕ Add
           </button>
@@ -477,6 +488,11 @@
   </div>
 
 <script>
+  // Keeps typed text from breaking the page
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
   // --- HUD XP SYSTEM ---
   let xp = parseInt(localStorage.getItem('playerXP')) || 0;
   let level = parseInt(localStorage.getItem('playerLvl')) || 1;
@@ -770,10 +786,72 @@
     subBar.innerHTML = categories.map(cat => {
       const isSelected = currentSubcategory === cat;
       const bgStyle = isSelected ? 'bg-purple-600 text-white' : 'bg-white hover:bg-pink-100 text-slate-700';
-      return `<button onclick="setSubcategory('${cat}')" class="px-3 py-1 text-xs font-bold rounded-xl border border-black transition-all ${bgStyle}">
-        ${cat.toUpperCase()}
-      </button>`;
-    }).join('');
+      return `<button data-cat="${esc(cat)}" onclick="setSubcategory(this.dataset.cat)" class="px-3 py-1 text-xs font-bold rounded-xl border border-black transition-all ${bgStyle}">${esc(cat.toUpperCase())}</button>`;
+    }).join('') + (rawCategories.length ? `<button onclick="toggleCategoryEditor()" class="ml-auto px-3 py-1 text-xs font-bold rounded-xl border border-black bg-amber-300">${editingCategories ? 'Done' : '✏️ Edit categories'}</button>` : '');
+
+    const editor = document.getElementById('category-editor');
+    editor.classList.toggle('hidden', !editingCategories || !rawCategories.length);
+    editor.innerHTML = `<p class="text-[11px] font-bold text-slate-500">Rename a category, or remove it to send its recipes back to All. Recipes are never deleted.</p>` + rawCategories.map(cat => `
+      <div class="flex gap-2">
+        <input value="${esc(cat)}" aria-label="Category name" class="flex-1 min-w-0 text-xs font-bold rounded-lg border-2 border-black px-2 py-1" />
+        <button data-cat="${esc(cat)}" onclick="changeCategory(this.dataset.cat, this.previousElementSibling.value)" class="text-xs font-bold rounded-lg border-2 border-black bg-emerald-300 px-2">Rename</button>
+        <button data-cat="${esc(cat)}" onclick="changeCategory(this.dataset.cat, 'all')" class="text-xs font-bold rounded-lg border-2 border-black bg-red-300 px-2">Remove</button>
+      </div>`).join('');
+  }
+
+  let editingCategories = false;
+  function toggleCategoryEditor() {
+    editingCategories = !editingCategories;
+    renderSubcategories();
+  }
+
+  function changeCategory(oldCat, newName) {
+    const newCat = newName.trim().toLowerCase();
+    if (!newCat || newCat === oldCat) return;
+    foodDatabase.forEach(i => {
+      if (i.category === oldCat && i.mealTypes.includes(currentMealUnit)) i.category = newCat;
+    });
+    saveFoodDatabase();
+    if (currentSubcategory === oldCat) currentSubcategory = newCat;
+    refreshAfterCategoryChange();
+  }
+
+  function renderMoveDropdown(item) {
+    const cats = [...new Set(foodDatabase.filter(i => i.mealTypes.includes(item.mealTypes[0])).map(i => i.category))].filter(c => c && c !== 'all');
+    document.getElementById('detail-move-select').innerHTML =
+      ['all', ...cats].map(c => `<option value="${esc(c)}" ${c === item.category ? 'selected' : ''}>${esc(c)}</option>`).join('') +
+      '<option value="__new">➕ New category...</option>';
+    document.getElementById('detail-move').classList.remove('hidden');
+    document.getElementById('detail-new-cat').classList.replace('flex', 'hidden');
+    document.getElementById('detail-new-cat-input').value = '';
+  }
+
+  function moveSelectedRecipe(cat) {
+    if (!activeSelectedItem || !cat) return;
+    if (cat === '__new') {
+      document.getElementById('detail-new-cat').classList.replace('hidden', 'flex');
+      document.getElementById('detail-new-cat-input').focus();
+      return;
+    }
+    activeSelectedItem.category = cat;
+    saveFoodDatabase();
+    // If the recipe just left the filtered view, go back to All so it stays visible
+    if (currentSubcategory !== 'all' && currentSubcategory !== cat) currentSubcategory = 'all';
+    refreshAfterCategoryChange();
+  }
+
+  function saveNewCategory() {
+    moveSelectedRecipe(document.getElementById('detail-new-cat-input').value.trim().toLowerCase());
+  }
+
+  function refreshAfterCategoryChange() {
+    renderSubcategories();
+    const list = getActiveCategoryList();
+    const idx = activeSelectedItem ? list.findIndex(i => i.id === activeSelectedItem.id) : -1;
+    characterSelectIndex = Math.max(idx, 0);
+    updateCharacterSelectView();
+    if (activeSelectedItem) selectFoodItem(activeSelectedItem.id);
+    else renderFoodGrid();
   }
 
   function setSubcategory(cat) {
@@ -911,6 +989,7 @@
     document.getElementById('detail-actions').classList.remove('hidden');
     document.getElementById('detail-actions').classList.add('flex');
 
+    renderMoveDropdown(item);
     renderFoodGrid();
   }
 
@@ -927,6 +1006,7 @@
   function consumeSelectedFood() {
     if (!activeSelectedItem) return;
     gainXP(15);
+    checkWeek();
 
     // Log this meal into today's Weekly Meal Plan slot automatically
     const slotKey = activeSelectedItem.mealTypes[0];
@@ -1056,7 +1136,7 @@
   ];
 
   let mealSlots = JSON.parse(localStorage.getItem('weeklyMealCategories')) || defaultMealSlots;
-  let currentDayIndex = 0;
+  let currentDayIndex = (new Date().getDay() + 6) % 7; // open on today
 
   let weeklyMealPlan = JSON.parse(localStorage.getItem('weeklyMealPlan')) || {};
 
@@ -1066,6 +1146,40 @@
       weeklyMealPlan[day] = { dinner: weeklyMealPlan[day] };
     }
   });
+
+  function getMonday() {
+    const d = new Date();
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  // Clears the planned meals (not your meal categories) when a new week begins
+  function resetWeekIfNeeded() {
+    const week = getMonday().toDateString();
+    const saved = localStorage.getItem('weeklyMealWeek');
+    if (saved === week) return false;
+    if (saved) {
+      weeklyMealPlan = {};
+      localStorage.setItem('weeklyMealPlan', '{}');
+      currentDayIndex = (new Date().getDay() + 6) % 7;
+    }
+    localStorage.setItem('weeklyMealWeek', week);
+    return true;
+  }
+  resetWeekIfNeeded();
+
+  // Also catch the new week if the page is left open
+  function checkWeek() { if (resetWeekIfNeeded()) renderWeeklyMealPlan(); }
+  setInterval(checkWeek, 60000);
+  document.addEventListener('visibilitychange', checkWeek);
+
+  function clearWeek() {
+    if (!confirm('Clear every meal planned this week?')) return;
+    weeklyMealPlan = {};
+    localStorage.setItem('weeklyMealPlan', '{}');
+    renderWeeklyMealPlan();
+  }
 
   function saveMealSlots() {
     localStorage.setItem('weeklyMealCategories', JSON.stringify(mealSlots));
@@ -1081,6 +1195,11 @@
         ${short}
       </button>
     `).join('');
+
+    const start = getMonday(), end = getMonday();
+    end.setDate(end.getDate() + 6);
+    const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    document.getElementById('week-range').textContent = `${fmt(start)} to ${fmt(end)}`;
 
     const day = weekDays[currentDayIndex];
     const dayPlan = weeklyMealPlan[day] || {};
@@ -1110,6 +1229,7 @@
         <button onclick="addMealCategory()" class="w-full mt-3 bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-900 font-bold py-1.5 text-xs rounded-lg border-2 border-black transition-all">
           ➕ Add Category (e.g. Dessert, Snacks)
         </button>
+        <button onclick="clearWeek()" class="w-full mt-2 text-[11px] font-bold underline text-fuchsia-900">Clear this week</button>
       </div>
     `;
   }
@@ -1125,6 +1245,7 @@
   }
 
   function saveWeeklyMeal(day, mealType, value) {
+    checkWeek();
     if (!weeklyMealPlan[day]) weeklyMealPlan[day] = {};
     weeklyMealPlan[day][mealType] = value;
     localStorage.setItem('weeklyMealPlan', JSON.stringify(weeklyMealPlan));
@@ -1180,29 +1301,35 @@
       return;
     }
 
-    let rows = '';
-    let n = 0;
-    shoppingCategories.forEach(cat => {
-      const items = shoppingList.filter(i => i.category === cat.key);
-      if (!items.length) return;
-      // unchecked first, checked sink to bottom of their aisle
-      items.sort((a, b) => Number(!!a.checked) - Number(!!b.checked));
-      rows += `<div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider border-y border-black ${cat.color}">${cat.icon} ${cat.label}</div>`;
-      items.forEach(item => {
-        n++;
-        rows += `
+    // One flat list: checked items sink to the bottom, category sits beside each item
+    const rows = [...shoppingList]
+      .sort((a, b) => Number(!!a.checked) - Number(!!b.checked))
+      .map(item => {
+        const cat = shoppingCategories.find(c => c.key === item.category) || shoppingCategories[shoppingCategories.length - 1];
+        return `
           <div class="flex items-center gap-2 px-3 py-2 border-b border-dashed border-slate-300 hover:bg-sky-50">
-            <span class="w-5 text-right text-[10px] font-bold text-slate-400 shrink-0">${n}.</span>
             <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem(${item.id})" class="shrink-0 w-4 h-4 ${cat.accent}" />
-            <span class="flex-1 text-sm font-semibold ${item.checked ? 'line-through text-slate-400' : 'text-slate-800'} break-words">${item.text}</span>
-            <button onclick="deleteShoppingItem(${item.id})" class="shrink-0 text-xs hover:bg-red-100 rounded px-1">🗑️</button>
+            <div class="flex-1 min-w-0 break-words">
+              <span class="text-sm font-semibold ${item.checked ? 'line-through text-slate-400' : 'text-slate-800'}">${esc(item.text)}</span>
+              ${storeHtml(item.store)}
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold ${cat.color}">${cat.icon} ${cat.label}</span>
+            <button onclick="deleteShoppingItem(${item.id})" title="Delete item" class="shrink-0 text-xs hover:bg-red-100 rounded px-1">🗑️</button>
           </div>`;
-      });
-    });
+      }).join('');
 
     list.innerHTML = `<div class="bg-white border-2 border-black rounded-xl overflow-hidden pixel-shadow-sm">${rows}</div>`;
     const done = shoppingList.filter(i => i.checked).length;
     if (countEl) countEl.textContent = `${done} of ${shoppingList.length} checked off`;
+  }
+
+  // Links become clickable; anything else shows as a store name
+  function storeHtml(value) {
+    if (!value) return '';
+    const isLink = /^(https?:\/\/|www\.)\S+$|^\S+\.(com|net|org|co|store)(\/\S*)?$/i.test(value);
+    if (!isLink) return `<div class="text-[10px] text-slate-500">🏬 ${esc(value)}</div>`;
+    const url = /^https?:/i.test(value) ? value : 'https://' + value;
+    return `<div><a href="${esc(url)}" target="_blank" rel="noopener" class="text-[10px] font-bold text-sky-600 underline">🔗 Open link</a></div>`;
   }
 
   function clearCheckedShopping() {
@@ -1214,11 +1341,13 @@
   function addShoppingItem() {
     const input = document.getElementById('shopping-item-input');
     const categorySelect = document.getElementById('shopping-item-category');
+    const storeInput = document.getElementById('shopping-item-store');
     const text = input.value.trim();
     if (!text) return;
-    shoppingList.push({ id: Date.now(), text, category: categorySelect.value, checked: false });
+    shoppingList.push({ id: Date.now(), text, category: categorySelect.value, store: storeInput.value.trim(), checked: false });
     localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
     input.value = '';
+    storeInput.value = '';
     renderShoppingList();
   }
 
@@ -1380,7 +1509,7 @@
       foodDatabase = foodDatabase.filter(i => i.id !== activeSelectedItem.id);
       saveFoodDatabase();
       activeSelectedItem = null;
-      
+      document.getElementById('detail-move').classList.add('hidden');
       document.getElementById('detail-category').innerText = 'Select an Item';
       document.getElementById('detail-title').innerHTML = `<span>🎒 Inventory Empty</span>`;
       document.getElementById('detail-link-container').innerHTML = '';
