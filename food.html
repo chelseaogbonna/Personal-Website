@@ -26,7 +26,7 @@
        Their size will stay fixed no matter which one is clicked.
        ============================================================ */
     .meal-unit-btn {
-      width: 180px;   /* <-- change this number to make buttons wider/narrower then go to line 116 and change the number that is next to the repeats and 3 this changes how big or small the buttons are */
+      width: 100%;   /* <-- to change button width, edit the 180px inside repeat(3, ...) further down */
       height: 48px;   /* <-- change this number to make buttons taller/shorter */
       font-size: 15px; /* <-- change this number to make the text bigger/smaller */
     }
@@ -83,16 +83,16 @@
 
     <!-- MEAL UNITS & INVENTORY EXPLORER -->
     <section class="bg-pink-200 border-4 border-black rounded-3xl p-6 pixel-shadow-lg">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div class="flex flex-col items-start gap-3 mb-6">
         <div>
           <h2 class="text-2xl font-bold text-pink-900">🍱 Meal Vault & Item Inventory</h2>
           <p class="text-xs text-pink-800">Browse items by category or toggle meals to spin!</p>
         </div>
         
         <!-- MULTI-TOGGLE RANDOM SPINNER CONTROL PANEL -->
-        <div class="bg-white p-3 rounded-2xl border-2 border-black pixel-shadow flex flex-col items-stretch gap-2 w-fit max-w-full self-center md:shrink-0">
-          <div class="grid gap-1.5" style="grid-template-columns: repeat(3, auto);" id="spinner-toggle-group">
-            <span class="text-[11px] font-bold text-slate-500" style="grid-column: 1 / -1;">Spin Pool:</span>
+        <div class="bg-white p-2 rounded-2xl border-2 border-black pixel-shadow flex flex-wrap items-center gap-2 w-fit max-w-full">
+          <div class="flex flex-wrap items-center gap-1.5" id="spinner-toggle-group">
+            <span class="text-[11px] font-bold text-slate-500 mr-1">Spin Pool:</span>
             <button onclick="toggleSpinFilter('breakfast')" id="spin-btn-breakfast" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
               🍳 Breakfast
             </button>
@@ -102,17 +102,8 @@
             <button onclick="toggleSpinFilter('dinner')" id="spin-btn-dinner" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
               🍜 Dinner
             </button>
-            <button onclick="toggleSpinFilter('dessert')" id="spin-btn-dessert" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
-              🍰 Dessert
-            </button>
-            <button onclick="toggleSpinFilter('drinks')" id="spin-btn-drinks" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
-              🧋 Drinks
-            </button>
-            <button onclick="toggleSpinFilter('snacks')" id="spin-btn-snacks" class="spin-toggle-btn px-2.5 py-1 text-xs font-bold rounded-xl border border-black bg-pink-500 text-white transition-all">
-              🍿 Snacks
-            </button>
           </div>
-          <button onclick="spinRandomMeal()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 text-xs rounded-xl border-2 border-black pixel-shadow hover:scale-105 transition-all">
+          <button onclick="spinRandomMeal()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 text-xs rounded-xl border-2 border-black pixel-shadow hover:scale-105 transition-all">
             Spin Meal (+10 XP)
           </button>
         </div>
@@ -121,7 +112,7 @@
       <!-- Meal Unit Selection (Medium Sized Grid) + Search & Add Button -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <!-- Medium Sized Meal Units Grid (Compact padding and text) -->
-        <div class="grid grid-cols-3 gap-y-2 flex-1" style="grid-template-columns: repeat(3, 180px); column-gap: 5px;">
+        <div class="grid grid-cols-3 gap-y-2 flex-1" style="grid-template-columns: repeat(3, minmax(0, 180px)); column-gap: 5px;">
           <button onclick="selectMealUnit('breakfast')" id="tab-breakfast" class="meal-unit-btn flex items-center justify-center bg-pink-500 text-white font-bold rounded-xl border-2 border-black pixel-shadow text-center hover:scale-105 transition-all">
             🍳 Breakfast
           </button>
@@ -654,7 +645,7 @@
   let currentSubcategory = 'all';
   let activeSelectedItem = null;
   let characterSelectIndex = 0;
-  let activeSpinFilters = ['breakfast', 'lunch', 'dinner', 'dessert', 'drinks', 'snacks'];
+  let activeSpinFilters = ['breakfast', 'lunch', 'dinner'];
   let searchQuery = '';
 
   // --- INITIALIZATION ON LOAD ---
