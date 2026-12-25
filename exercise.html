@@ -53,18 +53,33 @@ h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
   <p class="text-xs mb-2">Your plan stays. Check marks clear every Monday. <b id="count"></b></p>
   <div class="overflow-x-auto pb-2"><div id="week" class="grid gap-2" style="grid-template-columns:repeat(7,minmax(115px,1fr))"></div></div></section>
 
-<div class="grid md:grid-cols-2 gap-5">
-<section class="card"><h2>⏱️ Interval Timer</h2>
-  <div class="flex gap-2 text-xs mb-2">
+<section class="card"><h2>🎬 My Session</h2>
+  <label class="text-xs font-bold">Activity <select id="act" class="in text-sm" onchange="setAct(this.value)"></select></label>
+  <div id="hero" class="text-center py-3" style="font-size:7rem;line-height:1.1"></div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <div id="timerbox"><div class="flex gap-2 text-xs mb-2">
     <label>Work (sec)<input id="work" type="number" min="5" value="30" class="in w-full"></label>
     <label>Rest (sec)<input id="rest" type="number" min="0" value="15" class="in w-full"></label>
     <label>Rounds<input id="rounds" type="number" min="1" value="8" class="in w-full"></label>
   </div>
   <div class="text-center"><div id="clock" class="text-6xl font-bold">0:30</div><div id="phase" class="text-sm font-bold mb-2">Ready</div>
   <button class="btn" onclick="startPause()">Start / Pause</button> <button class="btn" onclick="resetTimer()">Reset</button></div>
-</section>
-<section class="card"><h2>🧘 Warm-up & Cool-down</h2><div id="routine" class="grid grid-cols-2 gap-2 text-xs"></div></section>
 </div>
+      <div id="countbox" class="text-center"></div>
+      <div id="dancebox" class="space-y-2">
+        <h2>🎵 Songs I’m dancing to</h2>
+        <div class="flex flex-wrap gap-2"><input id="song" placeholder="Song title" class="in flex-1"><input id="songurl" placeholder="Link (optional)" class="in flex-1"><button class="btn" onclick="addSong()">Add</button></div>
+        <div id="songs" class="text-sm"></div>
+        <h2>📹 My dance videos</h2>
+        <div class="flex flex-wrap gap-2"><input id="vdate" type="date" aria-label="Video date" class="in"><input id="vtitle" placeholder="Title (optional)" class="in flex-1"><input id="vurl" placeholder="Video link" class="in flex-1"><button id="vbtn" class="btn" onclick="saveVideo()">Save video</button></div>
+        <div id="videos" class="text-sm"></div>
+      </div>
+    </div>
+    <div id="routine" class="grid grid-cols-2 gap-2 text-xs content-start"></div>
+  </div>
+  <div class="mt-4 border-t-2 border-dashed pt-2"><b class="text-sm">🎒 Gear for this</b><div id="gear" class="flex flex-wrap gap-3 text-xs mt-1"></div></div>
+</section>
 
 <section class="card"><h2>📓 Log a Workout</h2>
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -81,16 +96,16 @@ h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
   <div id="log" class="mt-2 max-h-64 overflow-y-auto"></div>
 </section>
 
-<div class="grid md:grid-cols-2 gap-5">
+<div>
 <section class="card"><h2>⭐ Skills I’m Working On</h2>
   <p class="text-xs mb-2">Tap the status to move a skill forward.</p>
   <div class="flex gap-2 mb-2"><input id="skill" placeholder="e.g. backhand, pirouette" class="in flex-1"><button class="btn" onclick="addSkill()">Add</button></div>
   <div id="skills" class="space-y-1 text-sm"></div></section>
-<section class="card"><h2>🎒 Gear Bag</h2><div id="gear" class="grid grid-cols-3 gap-2 text-xs"></div></section>
 </div>
 <section class="card"><h2>📊 Minutes by Activity (this month)</h2><div id="mix" class="space-y-1 text-xs"></div></section>
 
-<section class="card"><h2>📚 Exercise Library</h2><div id="filters" class="flex flex-wrap gap-2 mb-3"></div><div id="library" class="grid sm:grid-cols-2 md:grid-cols-3 gap-2"></div></section>
+<section class="card"><h2>📚 Exercise Library</h2><div class="flex flex-wrap gap-2 mb-2"><select id="lcat" class="in" aria-label="Category"></select><input id="lname" placeholder="Exercise name" class="in flex-1"><input id="lhow" placeholder="Notes (optional)" class="in flex-1"><input id="lurl" placeholder="Link (optional)" class="in flex-1"><button id="lbtn" class="btn" onclick="saveEx()">Add exercise</button></div>
+  <button class="text-xs underline mb-2" onclick="restore()">Bring back any deleted starter exercises</button><div id="filters" class="flex flex-wrap gap-2 mb-3"></div><div id="library" class="grid sm:grid-cols-2 md:grid-cols-3 gap-2"></div></section>
 
 <section class="card"><h2>🎯 Goals</h2>
   <div class="flex gap-2 mb-2"><input id="goal" placeholder="e.g. 10 push-ups in a row" class="in flex-1"><button class="btn" onclick="addGoal()">Add</button></div>
@@ -129,13 +144,24 @@ function doneWeek(){const d=load('exDone',{});return d.week===monday()?d:{week:m
 function renderWeek(){
   const d=doneWeek().days;
   $('week').innerHTML=days.map((n,i)=>{const x=new Date(monday());x.setDate(x.getDate()+i);const k=x.toDateString();
-    return `<div class="border-2 border-black rounded-xl p-2 flex flex-col gap-1 ${k===today()?'bg-orange-100':'bg-teal-50'}"><b class="text-xs">${n.slice(0,3)} ${x.getDate()}</b><textarea rows="3" aria-label="${n} plan" class="in w-full" onchange="plan[${i}]=this.value;save('exPlan',plan)">${esc(plan[i])}</textarea><label class="text-xs"><input type="checkbox" ${d[i]?'checked':''} onchange="tick(${i},this.checked)"> Done</label><div class="text-lg">${logs.filter(e=>e.date===k).map(icon).join('')}</div></div>`}).join('');
+    return `<div class="border-2 border-black rounded-xl p-2 flex flex-col gap-1 ${k===today()?'bg-orange-100':'bg-teal-50'}"><b class="text-xs">${n.slice(0,3)} ${x.getDate()}</b><select aria-label="${n} plan" class="in w-full" onchange="choose(${i},this.value)">${Object.entries(types).map(([t,ic])=>`<option value="${t}" ${plan[i]===t?'selected':''}>${ic} ${t}</option>`).join('')}</select><label class="text-xs"><input type="checkbox" ${d[i]?'checked':''} onchange="tick(${i},this.checked)"> Done</label><div class="text-lg">${logs.filter(e=>e.date===k).map(icon).join('')}</div></div>`}).join('');
   $('count').textContent=Object.values(d).filter(Boolean).length+'/7 days done';
 }
-function tick(i,v){const d=doneWeek();d.days[i]=v;save('exDone',d);renderWeek()}
+const dayKey=i=>{const x=new Date(monday());x.setDate(x.getDate()+i);return x.toDateString()};
+function syncDay(i){
+  const k=dayKey(i),id='p'+k;logs=logs.filter(e=>e.id!==id);
+  if(doneWeek().days[i]){logs.push({id,type:plan[i],name:plan[i]==='Rest'?'Rest day':plan[i],date:k});logs.sort((a,b)=>new Date(b.date)-new Date(a.date))}
+  save('exLog',logs);
+}
+function tick(i,v){
+  const d=doneWeek();d.days[i]=v;save('exDone',d);syncDay(i);
+  const got=load('exXP',[]);if(v&&!got.includes(dayKey(i))){save('exXP',[...got,dayKey(i)]);gainXP(15)}
+  renderAll();
+}
+function choose(i,v){plan[i]=v;save('exPlan',plan);syncDay(i);if(dayKey(i)===today())setAct(v);renderAll()}
 
 let logs=load('exLog',[]);
-const types={Tennis:'🎾',Dance:'💃',Gym:'🏋️',Run:'🏃',Walk:'🚶',Swim:'🏊',Bike:'🚴',Yoga:'🧘',Soccer:'⚽',Basketball:'🏀',Volleyball:'🏐',Other:'✨'};
+const types={Tennis:'🎾',Dance:'💃',Gym:'🏋️',Run:'🏃',Walk:'🚶',Swim:'🏊',Bike:'🚴',Yoga:'🧘',Soccer:'⚽',Basketball:'🏀',Volleyball:'🏐',Other:'✨',Rest:'😴'};
 const kind=e=>e.type||((e.sets||e.reps)?'Gym':'Other');
 const icon=e=>types[kind(e)]||'✨';
 const iso=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -151,13 +177,15 @@ function addLog(){
   logs.unshift(e);logs.sort((a,b)=>new Date(b.date)-new Date(a.date));save('exLog',logs);gainXP(15);
   fields.forEach(k=>$(k).value='');renderAll();
 }
-function delLog(id){logs=logs.filter(e=>e.id!==id);save('exLog',logs);renderAll()}
+function delLog(id){
+  if(id[0]==='p'){const d=doneWeek(),i=[0,1,2,3,4,5,6].find(n=>'p'+dayKey(n)===id);if(i!==undefined){d.days[i]=false;save('exDone',d)}}
+  logs=logs.filter(e=>String(e.id)!==id);save('exLog',logs);renderAll()}
 const line=e=>`${icon(e)} <b>${esc(e.name)}</b> ${[e.mins&&e.mins+' min',e.effort,e.sets&&e.sets+' sets',e.reps&&e.reps+' reps',e.lbs&&e.lbs+' lb'].filter(Boolean).map(esc).join(' · ')}${e.note?'<div class="text-slate-500">'+esc(e.note)+'</div>':''}`;
 function renderLog(){
   const best={};
   logs.filter(e=>kind(e)==='Gym').forEach(e=>{const k=e.name.toLowerCase(),b=best[k]||(best[k]={reps:0,lbs:0});b.reps=Math.max(b.reps,+e.reps);b.lbs=Math.max(b.lbs,+e.lbs)});
   $('bests').innerHTML=Object.entries(best).filter(([,b])=>b.reps||b.lbs).map(([n,b])=>`<span class="text-[11px] bg-orange-200 rounded-lg px-2">🏆 ${esc(n)}: ${b.lbs?b.lbs+' lb ':''}${b.reps?b.reps+' reps':''}</span>`).join('');
-  $('log').innerHTML=logs.map(e=>`<div class="flex justify-between gap-2 border-b border-dashed py-1 text-xs"><div>${line(e)}<div class="text-slate-500">${e.date}</div></div><button title="Delete" onclick="delLog(${e.id})">🗑️</button></div>`).join('')||'<p class="text-xs text-slate-500">Nothing logged yet.</p>';
+  $('log').innerHTML=logs.map(e=>`<div class="flex justify-between gap-2 border-b border-dashed py-1 text-xs"><div>${line(e)}<div class="text-slate-500">${e.date}</div></div><button title="Delete" onclick="delLog('${e.id}')">🗑️</button></div>`).join('')||'<p class="text-xs text-slate-500">Nothing logged yet.</p>';
 }
 
 let view=new Date();view.setDate(1);
@@ -173,8 +201,8 @@ function renderCal(){
 function showDay(k){$('detail').innerHTML='<b>'+k+'</b>'+(logs.filter(e=>e.date===k).map(e=>`<div class="py-1">${line(e)}</div>`).join('')||'<div>No workouts logged.</div>')}
 
 function renderStats(){
-  const now=new Date(),month=logs.filter(e=>{const d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
-  const wk=logs.filter(e=>{const d=new Date(e.date),a=new Date(monday()),b=new Date(a);b.setDate(b.getDate()+7);return d>=a&&d<b});
+  const now=new Date(),real=logs.filter(e=>e.type!=='Rest'),month=real.filter(e=>{const d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  const wk=real.filter(e=>{const d=new Date(e.date),a=new Date(monday()),b=new Date(a);b.setDate(b.getDate()+7);return d>=a&&d<b});
   const total={};month.forEach(e=>total[kind(e)]=(total[kind(e)]||0)+(+e.mins||0));
   const top=Object.entries(total).sort((a,b)=>b[1]-a[1]);
   $('stats').innerHTML=[['Workouts this week',wk.length],['Minutes this week',wk.reduce((t,e)=>t+(+e.mins||0),0)],['Active days this month',new Set(month.map(e=>e.date)).size],['Top activity',top[0]&&top[0][1]?types[top[0][0]]+' '+top[0][0]:'–']].map(([l,v])=>`<div class="card text-center"><div class="text-2xl font-bold">${v}</div><div class="text-xs">${l}</div></div>`).join('');
@@ -186,9 +214,7 @@ function renderAll(){renderLog();renderStats();renderWeek();renderCal()}
 let skills=load('exSkills',[]);const levels=['Learning','Improving','Nailed it ✅'];
 function renderSkills(){$('skills').innerHTML=skills.map((k,i)=>`<div class="flex gap-2 items-center"><span class="flex-1">${esc(k.text)}</span><button class="btn" onclick="skills[${i}].lv=(skills[${i}].lv+1)%3;save('exSkills',skills);renderSkills()">${levels[k.lv]}</button><button title="Delete" onclick="skills.splice(${i},1);save('exSkills',skills);renderSkills()">🗑️</button></div>`).join('')}
 function addSkill(){const t=$('skill').value.trim();if(!t)return;skills.push({text:t,lv:0});save('exSkills',skills);$('skill').value='';renderSkills()}
-$('gear').innerHTML=[['🎾 Tennis',['Racket','Balls','Court shoes','Water','Sunscreen']],['💃 Dance',['Dance shoes','Comfy clothes','Hair ties','Water','Music']],['🏋️ Gym / Swim',['Sneakers or swimsuit','Towel','Goggles','Water','Change of clothes']]].map(([t,a])=>`<div><b>${t}</b>${a.map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('')}</div>`).join('');
-
-const lib=[
+const starter=[
 ['Tennis','Split step','Small hop as your opponent hits, land ready to move.'],
 ['Tennis','Shadow swings','Practice forehand and backhand form without a ball.'],
 ['Tennis','Side shuffles','Stay low and shuffle sideline to sideline.'],
@@ -212,18 +238,73 @@ const lib=[
 ['Stretch','Hamstring stretch','Heel forward, hinge gently, hold 30 seconds.'],
 ['Stretch','Child’s pose','Sit back on heels, arms long, breathe.'],
 ['Stretch','Chest opener','Hand on a doorframe, turn away gently.']];
-let filter='All';
+let lib=load('exLib',starter),filter='All',editEx=-1;
+const link=(u,t)=>u?`<a class="underline text-teal-700" target="_blank" rel="noopener" href="${esc(/^https?:\/\//i.test(u)?u:'https://'+u)}">${t}</a>`:'';
+$('lcat').innerHTML=['Tennis','Dance','Legs','Upper','Core','Cardio','Stretch','Other'].map(c=>`<option>${c}</option>`).join('');
 function renderLib(){
-  $('filters').innerHTML=['All',...new Set(lib.map(x=>x[0]))].map(f=>`<button class="btn ${f===filter?'on':''}" onclick="filter='${f}';renderLib()">${f}</button>`).join('');
-  $('library').innerHTML=lib.map((x,i)=>filter==='All'||x[0]===filter?`<div class="border-2 border-black rounded-xl p-2 text-xs"><b>${x[1]}</b><p class="my-1">${x[2]}</p><a class="underline text-teal-700" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+x[1]+' proper form')}">Video</a> · <button class="underline font-bold" onclick="pick(${i})">Log it</button></div>`:'').join('');
+  const cats=['All',...new Set(lib.map(x=>x[0]))];if(!cats.includes(filter))filter='All';
+  $('filters').innerHTML=cats.map(f=>`<button class="btn ${f===filter?'on':''}" onclick="filter='${f}';renderLib()">${f}</button>`).join('');
+  $('library').innerHTML=lib.map((x,i)=>filter==='All'||x[0]===filter?`<div class="border-2 border-black rounded-xl p-2 text-xs"><b>${esc(x[1])}</b><p class="my-1">${esc(x[2]||'')}</p>${x[3]?link(x[3],'My link'):link('https://www.youtube.com/results?search_query='+encodeURIComponent('how to '+x[1]),'Video')} · <button class="underline font-bold" onclick="pick(${i})">Log it</button> · <button title="Edit" onclick="loadEx(${i})">✏️</button> <button title="Delete" onclick="delEx(${i})">🗑️</button></div>`:'').join('');
 }
-function pick(i){$('type').value={Tennis:'Tennis',Dance:'Dance',Stretch:'Yoga'}[lib[i][0]]||'Gym';showFields();$('name').value=lib[i][1];$('name').scrollIntoView({block:'center'});$('mins').focus()}
-
-$('routine').innerHTML=[['Warm-up',['March in place 2 min','Arm circles','Leg swings','Hip circles','10 easy squats']],['Cool-down',['Slow walk 2 min','Hamstring stretch','Quad stretch','Shoulder stretch','Deep breaths']]].map(([t,a])=>`<div><b>${t}</b>${a.map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('')}</div>`).join('');
+function saveEx(){
+  const x=[$('lcat').value,$('lname').value.trim(),$('lhow').value.trim(),$('lurl').value.trim()];if(!x[1])return $('lname').focus();
+  if(editEx<0)lib.unshift(x);else lib[editEx]=x;
+  endEdit();save('exLib',lib);renderLib();
+}
+function endEdit(){editEx=-1;['lname','lhow','lurl'].forEach(k=>$(k).value='');$('lbtn').textContent='Add exercise'}
+function loadEx(i){editEx=i;['lcat','lname','lhow','lurl'].forEach((k,n)=>$(k).value=lib[i][n]||'');$('lbtn').textContent='Save changes';$('lname').focus()}
+function delEx(i){if(!confirm('Delete '+lib[i][1]+'?'))return;lib.splice(i,1);endEdit();save('exLib',lib);renderLib()}
+function restore(){starter.forEach(x=>{if(!lib.some(y=>y[1]===x[1]))lib.push(x)});save('exLib',lib);renderLib()}
+function pick(i){const c=lib[i][0];setAct({Tennis:'Tennis',Dance:'Dance',Stretch:'Yoga',Other:'Other'}[c]||'Gym');$('name').value=lib[i][1];$('name').scrollIntoView({block:'center'});$('mins').focus()}
 
 let goals=load('exGoals',[]);
 function renderGoals(){$('goals').innerHTML=goals.map((g,i)=>`<div class="flex gap-2"><input type="checkbox" ${g.done?'checked':''} onchange="goals[${i}].done=this.checked;save('exGoals',goals);renderGoals()"><span class="flex-1 ${g.done?'line-through text-slate-400':''}">${esc(g.text)}</span><button title="Delete" onclick="goals.splice(${i},1);save('exGoals',goals);renderGoals()">🗑️</button></div>`).join('')}
 function addGoal(){const t=$('goal').value.trim();if(!t)return;goals.push({text:t});save('exGoals',goals);$('goal').value='';renderGoals()}
+
+// [warm-up, cool-down, gear]
+const ball=['March in place|Arm circles|Leg swings|Side shuffles','Slow walk|Quad stretch|Calf stretch|Deep breaths','Court or field shoes|Ball|Water|Towel'];
+const cardio=['Easy pace 5 min|Leg swings|Ankle circles|Hip circles','Slow down 5 min|Hamstring stretch|Calf stretch|Quad stretch'];
+const kit={
+ Tennis:['Light jog|Arm circles|Trunk twists|Side shuffles|Shadow swings','Slow walk|Shoulder stretch|Forearm stretch|Calf stretch','Racket|Balls|Court shoes|Water|Sunscreen'],
+ Dance:['March to a song|Neck and shoulder rolls|Hip circles|Ankle rolls|Body isolations','Slow sway|Hamstring stretch|Hip flexor stretch|Calf stretch|Deep breaths','Dance shoes|Comfy clothes|Hair ties|Water|Speaker'],
+ Gym:['March in place|Arm circles|Hip circles|Easy squats','Slow walk|Chest opener|Hamstring stretch|Quad stretch','Sneakers|Towel|Water|Weights or bands'],
+ Run:[...cardio,'Running shoes|Water|Sunscreen'],Walk:[...cardio,'Comfy shoes|Water|Sunscreen'],Bike:[...cardio,'Bike|Helmet|Lights|Water'],
+ Swim:['Arm circles|Shoulder rolls|Easy laps','Easy laps|Shoulder stretch|Deep breaths','Swimsuit|Goggles|Cap|Towel|Water'],
+ Yoga:['Deep breaths|Cat cow|Neck rolls','Child’s pose|Lying twist|Quiet rest','Mat|Comfy clothes|Water'],
+ Soccer:ball,Basketball:ball,Volleyball:ball,
+ Other:['March in place|Arm circles|Leg swings','Slow walk|Full body stretch|Deep breaths','Water|Comfy clothes|Towel'],
+ Rest:['Nothing to warm up today','Gentle stretch if you like|Sleep well','Water']};
+const counters={Tennis:['Serves in','Serves missed'],Swim:['Laps'],Soccer:['Goals','Assists'],Basketball:['Baskets','Missed shots'],Volleyball:['Serves in','Serves missed'],Run:['Miles'],Walk:['Miles'],Bike:['Miles']};
+let act='Gym';
+function setAct(t){
+  act=t;$('act').value=t;if(t!=='Rest'){$('type').value=t;showFields()}
+  $('hero').textContent=types[t];
+  $('timerbox').hidden=!['Gym','Yoga','Other'].includes(t);$('dancebox').hidden=t!=='Dance';
+  if($('timerbox').hidden&&tick_id)resetTimer();
+  const [up,down,gear]=kit[t];
+  const boxes=a=>a.split('|').map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('');
+  $('routine').innerHTML=`<div><b>Warm-up</b>${boxes(up)}</div><div><b>Cool-down</b>${boxes(down)}</div>`;
+  $('gear').innerHTML=boxes(gear);renderCount();
+}
+function counts(){const c=load('exCount',{});return c.date===today()?c:{date:today()}}
+function renderCount(){
+  const c=counts();
+  $('countbox').innerHTML=(counters[act]||[]).map((l,i)=>`<div class="mb-3"><div class="text-sm font-bold">${l} today</div><div class="text-5xl font-bold">${c[act+i]||0}</div><button class="btn" onclick="count(${i},-1)">−</button> <button class="btn" onclick="count(${i},1)">+</button></div>`).join('');
+}
+function count(i,n){const c=counts();c[act+i]=Math.max(0,(c[act+i]||0)+n);save('exCount',c);renderCount()}
+
+let songs=load('exSongs',[]),videos=load('exVideos',[]),editV=null;
+function renderSongs(){$('songs').innerHTML=songs.map((x,i)=>`<div class="flex gap-2">🎵 <span class="flex-1">${esc(x.t)} ${link(x.u,'Play')}</span><button title="Delete" onclick="songs.splice(${i},1);save('exSongs',songs);renderSongs()">🗑️</button></div>`).join('')}
+function addSong(){const t=$('song').value.trim();if(!t)return $('song').focus();songs.push({t,u:$('songurl').value.trim()});save('exSongs',songs);$('song').value=$('songurl').value='';renderSongs()}
+const nice=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function renderVideos(){$('videos').innerHTML=videos.map(v=>`<div class="flex gap-2 border-b border-dashed py-1">📹 <span class="flex-1"><b>${nice(v.d)}</b> ${esc(v.t)} ${link(v.u,'Watch')}</span><button title="Edit" onclick="loadVideo(${v.id})">✏️</button><button title="Delete" onclick="delVideo(${v.id})">🗑️</button></div>`).join('')}
+function saveVideo(){
+  const v={id:editV||Date.now(),d:$('vdate').value||iso(),t:$('vtitle').value.trim(),u:$('vurl').value.trim()};if(!v.u)return $('vurl').focus();
+  videos=[v,...videos.filter(x=>x.id!==v.id)].sort((a,b)=>b.d.localeCompare(a.d));save('exVideos',videos);endVideo();renderVideos();
+}
+function endVideo(){editV=null;$('vtitle').value=$('vurl').value='';$('vdate').value=iso();$('vbtn').textContent='Save video'}
+function loadVideo(id){const v=videos.find(x=>x.id===id);editV=id;$('vdate').value=v.d;$('vtitle').value=v.t;$('vurl').value=v.u;$('vbtn').textContent='Save changes'}
+function delVideo(id){if(!confirm('Delete this video link?'))return;videos=videos.filter(x=>x.id!==id);save('exVideos',videos);endVideo();renderVideos()}
 
 let tick_id=null,left=0,round=1,resting=false;
 const num=id=>Math.max(0,parseInt($(id).value)||0);
@@ -248,6 +329,11 @@ function startPause(){
 function refresh(){renderDaily();renderAll()}
 document.addEventListener('visibilitychange',refresh);
 setInterval(()=>{if(daily.date!==today())refresh()},60000);
+plan=plan.map(v=>types[v]?v:(Object.keys(types).find(t=>v.toLowerCase().includes(t.toLowerCase()))||(/strength|core/i.test(v)?'Gym':/stretch/i.test(v)?'Yoga':'Other')));save('exPlan',plan);
+for(let i=0;i<7;i++)if(doneWeek().days[i])syncDay(i);
+$('act').innerHTML=Object.entries(types).map(([t,i])=>`<option value="${t}">${i} ${t}</option>`).join('');
+$('type').onchange=()=>setAct($('type').value);
+endVideo();renderSongs();renderVideos();setAct(plan[(new Date().getDay()+6)%7]);
 hud();refresh();renderSkills();renderLib();renderGoals();resetTimer();
 </script>
 </body>
