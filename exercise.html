@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Secret Lair - Training Room</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Fredoka',sans-serif}
+.card{background:#fff;border:3px solid #000;border-radius:1.25rem;box-shadow:4px 4px 0 #000;padding:1rem}
+.btn{border:2px solid #000;border-radius:.75rem;padding:.35rem .75rem;font-size:.75rem;font-weight:700;background:#fde047}
+.btn.on{background:#9333ea;color:#fff}
+.in{border:2px solid #000;border-radius:.6rem;padding:.3rem .5rem;font-size:.75rem;min-width:0;background:#fff}
+h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
+</style>
+</head>
+<body class="bg-yellow-100 text-slate-800 min-h-screen pb-12">
+<header class="bg-purple-600 text-white p-4 border-b-4 border-black sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl animate-bounce">⚡</span>
+        <div>
+          <a href="index.html" class="hover:text-yellow-300 transition-colors">
+            <h1 class="text-2xl font-bold tracking-wider">MY SECRET LAIR</h1>
+          </a>
+          <p class="text-xs text-purple-200">Player 1: Ready</p>
+        </div>
+      </div>
+
+      <!-- XP & Level Tracker -->
+      <div class="flex items-center gap-4 bg-purple-800 px-4 py-2 rounded-2xl border-2 border-black pixel-shadow-sm">
+        <div class="text-right">
+          <div class="text-xs font-bold text-yellow-300">LEVEL <span id="player-lvl">1</span></div>
+          <div class="text-[10px] text-purple-200"><span id="player-xp">0</span> / 100 XP</div>
+        </div>
+        <div class="w-24 bg-purple-950 h-4 rounded-full border border-black overflow-hidden">
+          <div id="xp-bar" class="bg-yellow-400 h-full w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+<main class="max-w-5xl mx-auto p-4 space-y-5">
+<nav class="flex flex-wrap gap-2 text-sm">
+  <a class="btn" href="food.html">🍱 Food</a><a class="btn" href="build.html">Build</a><a class="btn" href="sewing.html">Sewing</a><a class="btn" href="outfits.html">Outfits</a><a class="btn on" href="exercise.html">💪 Exercise</a>
+</nav>
+
+<section class="card"><h2>☀️ Today</h2><div id="daily" class="grid sm:grid-cols-3 gap-3"></div></section>
+
+<section class="card"><h2>🗓️ Weekly Plan</h2>
+  <p class="text-xs mb-2">Your plan stays. Check marks clear every Monday. <b id="count"></b></p>
+  <div id="week" class="space-y-2"></div></section>
+
+<div class="grid md:grid-cols-2 gap-5">
+<section class="card"><h2>⏱️ Interval Timer</h2>
+  <div class="flex gap-2 text-xs mb-2">
+    <label>Work (sec)<input id="work" type="number" min="5" value="30" class="in w-full"></label>
+    <label>Rest (sec)<input id="rest" type="number" min="0" value="15" class="in w-full"></label>
+    <label>Rounds<input id="rounds" type="number" min="1" value="8" class="in w-full"></label>
+  </div>
+  <div class="text-center"><div id="clock" class="text-6xl font-bold">0:30</div><div id="phase" class="text-sm font-bold mb-2">Ready</div>
+  <button class="btn" onclick="startPause()">Start / Pause</button> <button class="btn" onclick="resetTimer()">Reset</button></div>
+</section>
+<section class="card"><h2>🧘 Warm-up & Cool-down</h2><div id="routine" class="grid grid-cols-2 gap-2 text-xs"></div></section>
+</div>
+
+<section class="card"><h2>📓 Workout Log</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+    <input id="name" placeholder="Exercise" class="in col-span-2">
+    <input id="sets" type="number" min="0" placeholder="Sets" class="in">
+    <input id="reps" type="number" min="0" placeholder="Reps" class="in">
+    <input id="lbs" type="number" min="0" placeholder="Weight (lb)" class="in">
+    <input id="mins" type="number" min="0" placeholder="Minutes" class="in">
+    <input id="note" placeholder="How did it feel? (optional)" class="in col-span-2 sm:col-span-5">
+    <button class="btn" onclick="addLog()">Log (+15 XP)</button>
+  </div>
+  <div id="bests" class="flex flex-wrap gap-1 mt-3"></div>
+  <div id="log" class="mt-2 max-h-64 overflow-y-auto"></div>
+</section>
+
+<section class="card"><h2>📚 Exercise Library</h2><div id="filters" class="flex flex-wrap gap-2 mb-3"></div><div id="library" class="grid sm:grid-cols-2 md:grid-cols-3 gap-2"></div></section>
+
+<section class="card"><h2>🎯 Goals</h2>
+  <div class="flex gap-2 mb-2"><input id="goal" placeholder="e.g. 10 push-ups in a row" class="in flex-1"><button class="btn" onclick="addGoal()">Add</button></div>
+  <div id="goals" class="space-y-1 text-sm"></div></section>
+
+<p class="text-xs text-center">Stop if you feel sharp pain, chest pain, faintness or unusual shortness of breath, and tell someone. Take rest days, and check with a doctor first if you have a health condition or injury.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Date().toDateString();
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toDateString()};
+
+let xp=+localStorage.getItem('playerXP')||0, level=+localStorage.getItem('playerLvl')||1;
+function gainXP(n){xp+=n;level+=Math.floor(xp/100);xp%=100;hud()}
+function hud(){$('player-xp').textContent=xp;$('player-lvl').textContent=level;$('xp-bar').style.width=xp+'%';localStorage.setItem('playerXP',xp);localStorage.setItem('playerLvl',level)}
+
+// Daily trackers reset each day
+let daily;
+const trackers=[['water','💧 Water (cups)',1,8],['steps','👟 Steps',500,8000],['sleep','😴 Sleep (hours)',0.5,9]];
+function renderDaily(){
+  daily=load('exDaily',{});if(daily.date!==today())daily={date:today()};
+  $('daily').innerHTML=trackers.map(([k,label,step,goal])=>{const v=daily[k]||0;return `<div class="text-center border-2 border-black rounded-2xl p-2 bg-sky-50"><div class="text-xs font-bold">${label}</div><div class="text-2xl font-bold">${v}</div><div class="h-2 bg-slate-200 rounded-full my-1"><div class="h-2 bg-emerald-400 rounded-full" style="width:${Math.min(100,v/goal*100)}%"></div></div><button class="btn" onclick="bump('${k}',${-step})">−</button> <button class="btn" onclick="bump('${k}',${step})">+</button><div class="text-[10px]">Goal: ${goal}</div></div>`}).join('');
+}
+function bump(k,n){renderDaily();daily[k]=Math.max(0,(daily[k]||0)+n);save('exDaily',daily);renderDaily()}
+
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let plan=load('exPlan',['Full body strength','Walk or bike 30 min','Core + stretch','Rest day','Full body strength','Dance, sport or swim','Rest day']);
+function doneWeek(){const d=load('exDone',{});return d.week===monday()?d:{week:monday(),days:{}}}
+function renderWeek(){
+  const d=doneWeek().days;
+  $('week').innerHTML=days.map((n,i)=>`<div class="flex items-center gap-2 ${(new Date().getDay()+6)%7===i?'bg-yellow-100 rounded-lg':''} p-1"><input type="checkbox" aria-label="${n} done" class="w-4 h-4" ${d[i]?'checked':''} onchange="tick(${i},this.checked)"><b class="text-xs w-20">${n}</b><input class="in flex-1" value="${esc(plan[i])}" onchange="plan[${i}]=this.value;save('exPlan',plan)"></div>`).join('');
+  $('count').textContent=Object.values(d).filter(Boolean).length+'/7 days done';
+}
+function tick(i,v){const d=doneWeek();d.days[i]=v;save('exDone',d);renderWeek()}
+
+let logs=load('exLog',[]);
+function addLog(){
+  const e={id:Date.now(),date:today()};
+  ['name','sets','reps','lbs','mins','note'].forEach(k=>e[k]=$(k).value.trim());
+  if(!e.name)return $('name').focus();
+  logs.unshift(e);save('exLog',logs);gainXP(15);
+  ['name','sets','reps','lbs','mins','note'].forEach(k=>$(k).value='');renderLog();
+}
+function delLog(id){logs=logs.filter(e=>e.id!==id);save('exLog',logs);renderLog()}
+function renderLog(){
+  const best={};
+  logs.forEach(e=>{const k=e.name.toLowerCase(),b=best[k]||(best[k]={reps:0,lbs:0});b.reps=Math.max(b.reps,+e.reps);b.lbs=Math.max(b.lbs,+e.lbs)});
+  $('bests').innerHTML=Object.entries(best).map(([n,b])=>b.reps||b.lbs?`<span class="text-[11px] bg-amber-200 rounded-lg px-2">🏆 ${esc(n)}: ${b.lbs?b.lbs+' lb ':''}${b.reps?b.reps+' reps':''}</span>`:'').join('');
+  $('log').innerHTML=logs.map(e=>`<div class="flex justify-between gap-2 border-b border-dashed py-1 text-xs"><div><b>${esc(e.name)}</b> ${[e.sets&&e.sets+' sets',e.reps&&e.reps+' reps',e.lbs&&e.lbs+' lb',e.mins&&e.mins+' min'].filter(Boolean).map(esc).join(' · ')}<div class="text-slate-500">${e.date}${e.note?' · '+esc(e.note):''}</div></div><button title="Delete" onclick="delLog(${e.id})">🗑️</button></div>`).join('')||'<p class="text-xs text-slate-500">Nothing logged yet.</p>';
+}
+
+const lib=[
+['Legs','Squat','Feet shoulder width, sit hips back, chest up, stand.'],
+['Legs','Lunge','Step forward, lower both knees, push back up.'],
+['Legs','Glute bridge','Lie on back, knees bent, lift hips and squeeze.'],
+['Legs','Calf raise','Rise onto your toes, lower slowly.'],
+['Upper','Push-up','Straight body, chest toward floor. Use knees or a wall to start.'],
+['Upper','Band or dumbbell row','Hinge at hips, pull elbows back, keep back flat.'],
+['Upper','Shoulder press','Press light weights overhead without arching your back.'],
+['Upper','Chair dip','Hands on a sturdy chair, bend elbows, press up.'],
+['Core','Plank','On forearms, body in a line, keep breathing.'],
+['Core','Dead bug','On back, lower opposite arm and leg, back stays down.'],
+['Core','Bird dog','On all fours, reach opposite arm and leg.'],
+['Cardio','Jumping jacks','Jump feet out as arms go up. Step it to go gentler.'],
+['Cardio','Brisk walk','Fast enough that talking takes a little effort.'],
+['Cardio','Mountain climbers','From a push-up position, drive knees in one at a time.'],
+['Stretch','Hamstring stretch','Heel forward, hinge gently, hold 30 seconds.'],
+['Stretch','Child’s pose','Sit back on heels, arms long, breathe.'],
+['Stretch','Chest opener','Hand on a doorframe, turn away gently.']];
+let filter='All';
+function renderLib(){
+  $('filters').innerHTML=['All',...new Set(lib.map(x=>x[0]))].map(f=>`<button class="btn ${f===filter?'on':''}" onclick="filter='${f}';renderLib()">${f}</button>`).join('');
+  $('library').innerHTML=lib.map((x,i)=>filter==='All'||x[0]===filter?`<div class="border-2 border-black rounded-xl p-2 text-xs"><b>${x[1]}</b><p class="my-1">${x[2]}</p><a class="underline text-sky-600" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+x[1]+' proper form')}">Video</a> · <button class="underline font-bold" onclick="pick(${i})">Log it</button></div>`:'').join('');
+}
+function pick(i){$('name').value=lib[i][1];$('name').scrollIntoView({block:'center'});$('sets').focus()}
+
+$('routine').innerHTML=[['Warm-up',['March in place 2 min','Arm circles','Leg swings','Hip circles','10 easy squats']],['Cool-down',['Slow walk 2 min','Hamstring stretch','Quad stretch','Shoulder stretch','Deep breaths']]].map(([t,a])=>`<div><b>${t}</b>${a.map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('')}</div>`).join('');
+
+let goals=load('exGoals',[]);
+function renderGoals(){$('goals').innerHTML=goals.map((g,i)=>`<div class="flex gap-2"><input type="checkbox" ${g.done?'checked':''} onchange="goals[${i}].done=this.checked;save('exGoals',goals);renderGoals()"><span class="flex-1 ${g.done?'line-through text-slate-400':''}">${esc(g.text)}</span><button title="Delete" onclick="goals.splice(${i},1);save('exGoals',goals);renderGoals()">🗑️</button></div>`).join('')}
+function addGoal(){const t=$('goal').value.trim();if(!t)return;goals.push({text:t});save('exGoals',goals);$('goal').value='';renderGoals()}
+
+let tick_id=null,left=0,round=1,resting=false;
+const num=id=>Math.max(0,parseInt($(id).value)||0);
+function show(){$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+function resetTimer(){clearInterval(tick_id);tick_id=null;left=num('work')||30;round=1;resting=false;$('phase').textContent='Ready';show()}
+function startPause(){
+  if(tick_id){clearInterval(tick_id);tick_id=null;$('phase').textContent='Paused';return}
+  if(!left)resetTimer();
+  const label=()=>$('phase').textContent=(resting?'😮‍💨 Rest':'🔥 Work')+' · round '+round+' of '+(num('rounds')||1);
+  label();
+  let end=Date.now()+left*1000;
+  tick_id=setInterval(()=>{
+    left=Math.max(0,Math.ceil((end-Date.now())/1000));show();
+    if(left)return;
+    if(!resting&&round>=(num('rounds')||1)){clearInterval(tick_id);tick_id=null;$('phase').textContent='🎉 Done!';return}
+    if(!resting&&num('rest')){resting=true;left=num('rest')}else{resting=false;round++;left=num('work')||30}
+    end=Date.now()+left*1000;label();show();
+  },200);
+}
+['work','rest','rounds'].forEach(id=>$(id).onchange=resetTimer);
+
+function refresh(){renderDaily();renderWeek()}
+document.addEventListener('visibilitychange',refresh);
+setInterval(()=>{if(daily.date!==today())refresh()},60000);
+hud();refresh();renderLog();renderLib();renderGoals();resetTimer();
+</script>
+</body>
+</html>
