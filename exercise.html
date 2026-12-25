@@ -8,15 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body{font-family:'Fredoka',sans-serif}
-.card{background:#fff;border:3px solid #000;border-radius:1.25rem;box-shadow:4px 4px 0 #000;padding:1rem}
-.btn{border:2px solid #000;border-radius:.75rem;padding:.35rem .75rem;font-size:.75rem;font-weight:700;background:#fde047}
-.btn.on{background:#9333ea;color:#fff}
+.card{background:#fff;border:3px solid #000;border-radius:1.25rem;box-shadow:4px 4px 0 #134e4a;padding:1rem}
+.btn{border:2px solid #000;border-radius:.75rem;padding:.35rem .75rem;font-size:.75rem;font-weight:700;background:#fdba74}
+.btn.on{background:#0f766e;color:#fff}
 .in{border:2px solid #000;border-radius:.6rem;padding:.3rem .5rem;font-size:.75rem;min-width:0;background:#fff}
 h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
 </style>
 </head>
-<body class="bg-yellow-100 text-slate-800 min-h-screen pb-12">
-<header class="bg-purple-600 text-white p-4 border-b-4 border-black sticky top-0 z-50">
+<body class="bg-teal-100 text-slate-800 min-h-screen pb-12">
+<header class="bg-teal-700 text-white p-4 border-b-4 border-black sticky top-0 z-50">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <span class="text-3xl animate-bounce">⚡</span>
@@ -24,32 +24,34 @@ h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
           <a href="index.html" class="hover:text-yellow-300 transition-colors">
             <h1 class="text-2xl font-bold tracking-wider">MY SECRET LAIR</h1>
           </a>
-          <p class="text-xs text-purple-200">Player 1: Ready</p>
+          <p class="text-xs text-teal-100">Player 1: Ready</p>
         </div>
       </div>
 
       <!-- XP & Level Tracker -->
-      <div class="flex items-center gap-4 bg-purple-800 px-4 py-2 rounded-2xl border-2 border-black pixel-shadow-sm">
+      <div class="flex items-center gap-4 bg-teal-900 px-4 py-2 rounded-2xl border-2 border-black pixel-shadow-sm">
         <div class="text-right">
           <div class="text-xs font-bold text-yellow-300">LEVEL <span id="player-lvl">1</span></div>
-          <div class="text-[10px] text-purple-200"><span id="player-xp">0</span> / 100 XP</div>
+          <div class="text-[10px] text-teal-100"><span id="player-xp">0</span> / 100 XP</div>
         </div>
-        <div class="w-24 bg-purple-950 h-4 rounded-full border border-black overflow-hidden">
+        <div class="w-24 bg-teal-950 h-4 rounded-full border border-black overflow-hidden">
           <div id="xp-bar" class="bg-yellow-400 h-full w-0 transition-all duration-300"></div>
         </div>
       </div>
     </div>
   </header>
-<main class="max-w-5xl mx-auto p-4 space-y-5">
+<main class="max-w-6xl mx-auto p-4 space-y-5">
 <nav class="flex flex-wrap gap-2 text-sm">
   <a class="btn" href="food.html">🍱 Food</a><a class="btn" href="build.html">Build</a><a class="btn" href="sewing.html">Sewing</a><a class="btn" href="outfits.html">Outfits</a><a class="btn on" href="exercise.html">💪 Exercise</a>
 </nav>
+
+<section id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
 
 <section class="card"><h2>☀️ Today</h2><div id="daily" class="grid sm:grid-cols-3 gap-3"></div></section>
 
 <section class="card"><h2>🗓️ Weekly Plan</h2>
   <p class="text-xs mb-2">Your plan stays. Check marks clear every Monday. <b id="count"></b></p>
-  <div id="week" class="space-y-2"></div></section>
+  <div class="overflow-x-auto pb-2"><div id="week" class="grid gap-2" style="grid-template-columns:repeat(7,minmax(115px,1fr))"></div></div></section>
 
 <div class="grid md:grid-cols-2 gap-5">
 <section class="card"><h2>⏱️ Interval Timer</h2>
@@ -64,25 +66,39 @@ h2{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
 <section class="card"><h2>🧘 Warm-up & Cool-down</h2><div id="routine" class="grid grid-cols-2 gap-2 text-xs"></div></section>
 </div>
 
-<section class="card"><h2>📓 Workout Log</h2>
-  <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-    <input id="name" placeholder="Exercise" class="in col-span-2">
-    <input id="sets" type="number" min="0" placeholder="Sets" class="in">
-    <input id="reps" type="number" min="0" placeholder="Reps" class="in">
-    <input id="lbs" type="number" min="0" placeholder="Weight (lb)" class="in">
+<section class="card"><h2>📓 Log a Workout</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <select id="type" class="in" onchange="showFields()"></select>
+    <input id="when" type="date" aria-label="Date" class="in">
     <input id="mins" type="number" min="0" placeholder="Minutes" class="in">
-    <input id="note" placeholder="How did it feel? (optional)" class="in col-span-2 sm:col-span-5">
+    <select id="effort" class="in" aria-label="Effort"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+    <input id="name" placeholder="What did you do? e.g. serve practice, hip hop" class="in col-span-2 sm:col-span-4">
+    <div id="gym" class="hidden col-span-2 sm:col-span-4 gap-2"><input id="sets" type="number" min="0" placeholder="Sets" class="in w-full"><input id="reps" type="number" min="0" placeholder="Reps" class="in w-full"><input id="lbs" type="number" min="0" placeholder="Weight (lb)" class="in w-full"></div>
+    <input id="note" placeholder="Notes: score, partner, choreography, how it felt" class="in col-span-2 sm:col-span-3">
     <button class="btn" onclick="addLog()">Log (+15 XP)</button>
   </div>
   <div id="bests" class="flex flex-wrap gap-1 mt-3"></div>
   <div id="log" class="mt-2 max-h-64 overflow-y-auto"></div>
 </section>
 
+<div class="grid md:grid-cols-2 gap-5">
+<section class="card"><h2>⭐ Skills I’m Working On</h2>
+  <p class="text-xs mb-2">Tap the status to move a skill forward.</p>
+  <div class="flex gap-2 mb-2"><input id="skill" placeholder="e.g. backhand, pirouette" class="in flex-1"><button class="btn" onclick="addSkill()">Add</button></div>
+  <div id="skills" class="space-y-1 text-sm"></div></section>
+<section class="card"><h2>🎒 Gear Bag</h2><div id="gear" class="grid grid-cols-3 gap-2 text-xs"></div></section>
+</div>
+<section class="card"><h2>📊 Minutes by Activity (this month)</h2><div id="mix" class="space-y-1 text-xs"></div></section>
+
 <section class="card"><h2>📚 Exercise Library</h2><div id="filters" class="flex flex-wrap gap-2 mb-3"></div><div id="library" class="grid sm:grid-cols-2 md:grid-cols-3 gap-2"></div></section>
 
 <section class="card"><h2>🎯 Goals</h2>
   <div class="flex gap-2 mb-2"><input id="goal" placeholder="e.g. 10 push-ups in a row" class="in flex-1"><button class="btn" onclick="addGoal()">Add</button></div>
   <div id="goals" class="space-y-1 text-sm"></div></section>
+
+<section class="card"><div class="flex justify-between items-center mb-2"><button class="btn" onclick="move(-1)">◀</button><h2 id="month" style="margin:0"></h2><button class="btn" onclick="move(1)">▶</button></div>
+  <div id="cal" class="grid gap-1" style="grid-template-columns:repeat(7,minmax(0,1fr))"></div>
+  <div id="detail" class="text-xs mt-3">Tap a day to see its workouts.</div></section>
 
 <p class="text-xs text-center">Stop if you feel sharp pain, chest pain, faintness or unusual shortness of breath, and tell someone. Take rest days, and check with a doctor first if you have a health condition or injury.</p>
 </main>
@@ -108,32 +124,77 @@ function renderDaily(){
 function bump(k,n){renderDaily();daily[k]=Math.max(0,(daily[k]||0)+n);save('exDaily',daily);renderDaily()}
 
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-let plan=load('exPlan',['Full body strength','Walk or bike 30 min','Core + stretch','Rest day','Full body strength','Dance, sport or swim','Rest day']);
+let plan=load('exPlan',['Strength','Tennis','Dance class','Rest day','Core + stretch','Tennis or swim','Rest day']);
 function doneWeek(){const d=load('exDone',{});return d.week===monday()?d:{week:monday(),days:{}}}
 function renderWeek(){
   const d=doneWeek().days;
-  $('week').innerHTML=days.map((n,i)=>`<div class="flex items-center gap-2 ${(new Date().getDay()+6)%7===i?'bg-yellow-100 rounded-lg':''} p-1"><input type="checkbox" aria-label="${n} done" class="w-4 h-4" ${d[i]?'checked':''} onchange="tick(${i},this.checked)"><b class="text-xs w-20">${n}</b><input class="in flex-1" value="${esc(plan[i])}" onchange="plan[${i}]=this.value;save('exPlan',plan)"></div>`).join('');
+  $('week').innerHTML=days.map((n,i)=>{const x=new Date(monday());x.setDate(x.getDate()+i);const k=x.toDateString();
+    return `<div class="border-2 border-black rounded-xl p-2 flex flex-col gap-1 ${k===today()?'bg-orange-100':'bg-teal-50'}"><b class="text-xs">${n.slice(0,3)} ${x.getDate()}</b><textarea rows="3" aria-label="${n} plan" class="in w-full" onchange="plan[${i}]=this.value;save('exPlan',plan)">${esc(plan[i])}</textarea><label class="text-xs"><input type="checkbox" ${d[i]?'checked':''} onchange="tick(${i},this.checked)"> Done</label><div class="text-lg">${logs.filter(e=>e.date===k).map(icon).join('')}</div></div>`}).join('');
   $('count').textContent=Object.values(d).filter(Boolean).length+'/7 days done';
 }
 function tick(i,v){const d=doneWeek();d.days[i]=v;save('exDone',d);renderWeek()}
 
 let logs=load('exLog',[]);
+const types={Tennis:'🎾',Dance:'💃',Gym:'🏋️',Run:'🏃',Walk:'🚶',Swim:'🏊',Bike:'🚴',Yoga:'🧘',Soccer:'⚽',Basketball:'🏀',Volleyball:'🏐',Other:'✨'};
+const kind=e=>e.type||((e.sets||e.reps)?'Gym':'Other');
+const icon=e=>types[kind(e)]||'✨';
+const iso=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+$('type').innerHTML=Object.entries(types).map(([t,i])=>`<option value="${t}">${i} ${t}</option>`).join('');
+$('when').value=iso();
+function showFields(){const g=$('type').value==='Gym';$('gym').classList.toggle('hidden',!g);$('gym').classList.toggle('flex',g)}
+const fields=['name','sets','reps','lbs','mins','note'];
 function addLog(){
-  const e={id:Date.now(),date:today()};
-  ['name','sets','reps','lbs','mins','note'].forEach(k=>e[k]=$(k).value.trim());
-  if(!e.name)return $('name').focus();
-  logs.unshift(e);save('exLog',logs);gainXP(15);
-  ['name','sets','reps','lbs','mins','note'].forEach(k=>$(k).value='');renderLog();
+  const t=$('type').value,e={id:Date.now(),type:t,effort:$('effort').value,date:new Date(($('when').value||iso())+'T00:00').toDateString()};
+  fields.forEach(k=>e[k]=$(k).value.trim());
+  if(t!=='Gym')e.sets=e.reps=e.lbs='';
+  e.name=e.name||t;
+  logs.unshift(e);logs.sort((a,b)=>new Date(b.date)-new Date(a.date));save('exLog',logs);gainXP(15);
+  fields.forEach(k=>$(k).value='');renderAll();
 }
-function delLog(id){logs=logs.filter(e=>e.id!==id);save('exLog',logs);renderLog()}
+function delLog(id){logs=logs.filter(e=>e.id!==id);save('exLog',logs);renderAll()}
+const line=e=>`${icon(e)} <b>${esc(e.name)}</b> ${[e.mins&&e.mins+' min',e.effort,e.sets&&e.sets+' sets',e.reps&&e.reps+' reps',e.lbs&&e.lbs+' lb'].filter(Boolean).map(esc).join(' · ')}${e.note?'<div class="text-slate-500">'+esc(e.note)+'</div>':''}`;
 function renderLog(){
   const best={};
-  logs.forEach(e=>{const k=e.name.toLowerCase(),b=best[k]||(best[k]={reps:0,lbs:0});b.reps=Math.max(b.reps,+e.reps);b.lbs=Math.max(b.lbs,+e.lbs)});
-  $('bests').innerHTML=Object.entries(best).map(([n,b])=>b.reps||b.lbs?`<span class="text-[11px] bg-amber-200 rounded-lg px-2">🏆 ${esc(n)}: ${b.lbs?b.lbs+' lb ':''}${b.reps?b.reps+' reps':''}</span>`:'').join('');
-  $('log').innerHTML=logs.map(e=>`<div class="flex justify-between gap-2 border-b border-dashed py-1 text-xs"><div><b>${esc(e.name)}</b> ${[e.sets&&e.sets+' sets',e.reps&&e.reps+' reps',e.lbs&&e.lbs+' lb',e.mins&&e.mins+' min'].filter(Boolean).map(esc).join(' · ')}<div class="text-slate-500">${e.date}${e.note?' · '+esc(e.note):''}</div></div><button title="Delete" onclick="delLog(${e.id})">🗑️</button></div>`).join('')||'<p class="text-xs text-slate-500">Nothing logged yet.</p>';
+  logs.filter(e=>kind(e)==='Gym').forEach(e=>{const k=e.name.toLowerCase(),b=best[k]||(best[k]={reps:0,lbs:0});b.reps=Math.max(b.reps,+e.reps);b.lbs=Math.max(b.lbs,+e.lbs)});
+  $('bests').innerHTML=Object.entries(best).filter(([,b])=>b.reps||b.lbs).map(([n,b])=>`<span class="text-[11px] bg-orange-200 rounded-lg px-2">🏆 ${esc(n)}: ${b.lbs?b.lbs+' lb ':''}${b.reps?b.reps+' reps':''}</span>`).join('');
+  $('log').innerHTML=logs.map(e=>`<div class="flex justify-between gap-2 border-b border-dashed py-1 text-xs"><div>${line(e)}<div class="text-slate-500">${e.date}</div></div><button title="Delete" onclick="delLog(${e.id})">🗑️</button></div>`).join('')||'<p class="text-xs text-slate-500">Nothing logged yet.</p>';
 }
 
+let view=new Date();view.setDate(1);
+function move(n){view.setMonth(view.getMonth()+n);$('detail').textContent='Tap a day to see its workouts.';renderCal()}
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth(),len=new Date(y,m+1,0).getDate();
+  $('month').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b class="text-[10px] text-center">${d}</b>`).join('')+'<div></div>'.repeat((view.getDay()+6)%7);
+  for(let n=1;n<=len;n++){const k=new Date(y,m,n).toDateString(),a=logs.filter(e=>e.date===k);
+    h+=`<button onclick="showDay('${k}')" class="border-2 border-black rounded-lg p-1 text-left overflow-hidden ${k===today()?'bg-orange-200':a.length?'bg-teal-200':'bg-white'}" style="min-height:64px"><div class="text-[10px] font-bold">${n}</div><div class="text-base leading-tight">${a.map(icon).join('')}</div></button>`}
+  $('cal').innerHTML=h;
+}
+function showDay(k){$('detail').innerHTML='<b>'+k+'</b>'+(logs.filter(e=>e.date===k).map(e=>`<div class="py-1">${line(e)}</div>`).join('')||'<div>No workouts logged.</div>')}
+
+function renderStats(){
+  const now=new Date(),month=logs.filter(e=>{const d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  const wk=logs.filter(e=>{const d=new Date(e.date),a=new Date(monday()),b=new Date(a);b.setDate(b.getDate()+7);return d>=a&&d<b});
+  const total={};month.forEach(e=>total[kind(e)]=(total[kind(e)]||0)+(+e.mins||0));
+  const top=Object.entries(total).sort((a,b)=>b[1]-a[1]);
+  $('stats').innerHTML=[['Workouts this week',wk.length],['Minutes this week',wk.reduce((t,e)=>t+(+e.mins||0),0)],['Active days this month',new Set(month.map(e=>e.date)).size],['Top activity',top[0]&&top[0][1]?types[top[0][0]]+' '+top[0][0]:'–']].map(([l,v])=>`<div class="card text-center"><div class="text-2xl font-bold">${v}</div><div class="text-xs">${l}</div></div>`).join('');
+  const max=top[0]?top[0][1]:0;
+  $('mix').innerHTML=max?top.filter(x=>x[1]).map(([t,v])=>`<div class="flex items-center gap-2"><span class="w-24">${types[t]} ${t}</span><div class="flex-1"><div class="h-3 bg-teal-600 rounded-full" style="width:${v/max*100}%"></div></div><span>${v} min</span></div>`).join(''):'Log workouts with minutes to see your mix.';
+}
+function renderAll(){renderLog();renderStats();renderWeek();renderCal()}
+
+let skills=load('exSkills',[]);const levels=['Learning','Improving','Nailed it ✅'];
+function renderSkills(){$('skills').innerHTML=skills.map((k,i)=>`<div class="flex gap-2 items-center"><span class="flex-1">${esc(k.text)}</span><button class="btn" onclick="skills[${i}].lv=(skills[${i}].lv+1)%3;save('exSkills',skills);renderSkills()">${levels[k.lv]}</button><button title="Delete" onclick="skills.splice(${i},1);save('exSkills',skills);renderSkills()">🗑️</button></div>`).join('')}
+function addSkill(){const t=$('skill').value.trim();if(!t)return;skills.push({text:t,lv:0});save('exSkills',skills);$('skill').value='';renderSkills()}
+$('gear').innerHTML=[['🎾 Tennis',['Racket','Balls','Court shoes','Water','Sunscreen']],['💃 Dance',['Dance shoes','Comfy clothes','Hair ties','Water','Music']],['🏋️ Gym / Swim',['Sneakers or swimsuit','Towel','Goggles','Water','Change of clothes']]].map(([t,a])=>`<div><b>${t}</b>${a.map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('')}</div>`).join('');
+
 const lib=[
+['Tennis','Split step','Small hop as your opponent hits, land ready to move.'],
+['Tennis','Shadow swings','Practice forehand and backhand form without a ball.'],
+['Tennis','Side shuffles','Stay low and shuffle sideline to sideline.'],
+['Dance','Isolations','Move head, shoulders, ribs and hips one at a time.'],
+['Dance','Across the floor','Repeat a step or turn across the room, both sides.'],
+['Dance','Run-through','Do your routine full out, then note one thing to fix.'],
 ['Legs','Squat','Feet shoulder width, sit hips back, chest up, stand.'],
 ['Legs','Lunge','Step forward, lower both knees, push back up.'],
 ['Legs','Glute bridge','Lie on back, knees bent, lift hips and squeeze.'],
@@ -154,9 +215,9 @@ const lib=[
 let filter='All';
 function renderLib(){
   $('filters').innerHTML=['All',...new Set(lib.map(x=>x[0]))].map(f=>`<button class="btn ${f===filter?'on':''}" onclick="filter='${f}';renderLib()">${f}</button>`).join('');
-  $('library').innerHTML=lib.map((x,i)=>filter==='All'||x[0]===filter?`<div class="border-2 border-black rounded-xl p-2 text-xs"><b>${x[1]}</b><p class="my-1">${x[2]}</p><a class="underline text-sky-600" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+x[1]+' proper form')}">Video</a> · <button class="underline font-bold" onclick="pick(${i})">Log it</button></div>`:'').join('');
+  $('library').innerHTML=lib.map((x,i)=>filter==='All'||x[0]===filter?`<div class="border-2 border-black rounded-xl p-2 text-xs"><b>${x[1]}</b><p class="my-1">${x[2]}</p><a class="underline text-teal-700" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+x[1]+' proper form')}">Video</a> · <button class="underline font-bold" onclick="pick(${i})">Log it</button></div>`:'').join('');
 }
-function pick(i){$('name').value=lib[i][1];$('name').scrollIntoView({block:'center'});$('sets').focus()}
+function pick(i){$('type').value={Tennis:'Tennis',Dance:'Dance',Stretch:'Yoga'}[lib[i][0]]||'Gym';showFields();$('name').value=lib[i][1];$('name').scrollIntoView({block:'center'});$('mins').focus()}
 
 $('routine').innerHTML=[['Warm-up',['March in place 2 min','Arm circles','Leg swings','Hip circles','10 easy squats']],['Cool-down',['Slow walk 2 min','Hamstring stretch','Quad stretch','Shoulder stretch','Deep breaths']]].map(([t,a])=>`<div><b>${t}</b>${a.map(x=>`<label class="flex gap-1 mt-1"><input type="checkbox">${x}</label>`).join('')}</div>`).join('');
 
@@ -184,10 +245,10 @@ function startPause(){
 }
 ['work','rest','rounds'].forEach(id=>$(id).onchange=resetTimer);
 
-function refresh(){renderDaily();renderWeek()}
+function refresh(){renderDaily();renderAll()}
 document.addEventListener('visibilitychange',refresh);
 setInterval(()=>{if(daily.date!==today())refresh()},60000);
-hud();refresh();renderLog();renderLib();renderGoals();resetTimer();
+hud();refresh();renderSkills();renderLib();renderGoals();resetTimer();
 </script>
 </body>
 </html>
